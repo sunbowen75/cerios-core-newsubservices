@@ -222,136 +222,136 @@ async function loadMenuItems() {
 }
 loadMenuItems()
 
-/* tab功能 */
-function findRootPath(routes, targetPath) {
-  function recursiveSearch(routeList, currentRootPath) {
-    for (const route of routeList) {
-      if (route.path === targetPath) {
-        return currentRootPath || route.path // 找到目标路径，返回当前根节点路径
-      }
-      if (route.children && route.children.length > 0) {
-        // 继续在子节点中搜索
-        const result = recursiveSearch(route.children, currentRootPath || route.path)
-        if (result) {
-          return result // 如果在子节点中找到了，返回结果
-        }
-      }
-    }
-    return null // 未找到目标路径
-  }
+// /* tab功能 */
+// function findRootPath(routes, targetPath) {
+//   function recursiveSearch(routeList, currentRootPath) {
+//     for (const route of routeList) {
+//       if (route.path === targetPath) {
+//         return currentRootPath || route.path // 找到目标路径，返回当前根节点路径
+//       }
+//       if (route.children && route.children.length > 0) {
+//         // 继续在子节点中搜索
+//         const result = recursiveSearch(route.children, currentRootPath || route.path)
+//         if (result) {
+//           return result // 如果在子节点中找到了，返回结果
+//         }
+//       }
+//     }
+//     return null // 未找到目标路径
+//   }
 
-  // 从根节点开始搜索
-  return recursiveSearch(routes, '') || '/'
-}
-const tabclick = (key) => {
-  if (isQiankun) {
-    const entity = navigationStore.value.tabs.find((obj) => obj.key === key)
-    if (entity) {
-      /* 改变选中的一级路由节点 */
-      var newSelectFirstMenuPath = findRootPath(routeStore.routes, entity.path)
-      if (newSelectFirstMenuPath == '/') {
-        drawerStore.value.AddSelectFirstMenuPath(['/'])
-        router.push({ path: entity.path })
-      } else {
-        if (newSelectFirstMenuPath != drawerStore.value.selectFirstMenuPath[0]) {
-          window.location.href = `${findRootPath(routeStore.routes, entity.path)}${entity.path}`
-        } else {
-          router.push({ path: entity.path })
-          drawerStore.value.changeSelected([entity.path])
-        }
-      }
-    }
-  } else {
-    const entity = navigationStore.tabs.find((obj) => obj.key === key)
-    if (entity) {
-      router.push({ path: entity.path })
-    }
-  }
-}
+//   // 从根节点开始搜索
+//   return recursiveSearch(routes, '') || '/'
+// }
+// const tabclick = (key) => {
+//   if (isQiankun) {
+//     const entity = navigationStore.value.tabs.find((obj) => obj.key === key)
+//     if (entity) {
+//       /* 改变选中的一级路由节点 */
+//       var newSelectFirstMenuPath = findRootPath(routeStore.routes, entity.path)
+//       if (newSelectFirstMenuPath == '/') {
+//         drawerStore.value.AddSelectFirstMenuPath(['/'])
+//         router.push({ path: entity.path })
+//       } else {
+//         if (newSelectFirstMenuPath != drawerStore.value.selectFirstMenuPath[0]) {
+//           window.location.href = `${findRootPath(routeStore.routes, entity.path)}${entity.path}`
+//         } else {
+//           router.push({ path: entity.path })
+//           drawerStore.value.changeSelected([entity.path])
+//         }
+//       }
+//     }
+//   } else {
+//     const entity = navigationStore.tabs.find((obj) => obj.key === key)
+//     if (entity) {
+//       router.push({ path: entity.path })
+//     }
+//   }
+// }
 
-const add = () => {}
+// const add = () => {}
 
-const remove = (targetKey) => {
-  if (isQiankun) {
-    // 若点击的是最后一个tabs,则跳转综合首页
-    if (navigationStore.value.tabs.length == 1) {
-      drawerStore.value.AddSelectFirstMenuPath(['/'])
-      drawerStore.value.changeSelected([null])
-      window.location.href = '/'
-    } else {
-      // 判断删除的是不是最后一个，若不是则只删除
-      if (navigationStore.value.tabs.findIndex((tab) => tab.key === targetKey) === navigationStore.value.tabs.length - 1) {
-        navigationStore.value.removeTab(targetKey)
-        var checktab = navigationStore.value.tabs[navigationStore.value.tabs.length - 2]
-        var lastMenuPath = findRootPath(routeStore.routes, checktab.path)
-        //判断是否同一系统
-        if (drawerStore.value.selectFirstMenuPath[0] == lastMenuPath) {
-          /* 修改选中子节点 */
-          drawerStore.value.changeSelected([checktab.path])
-          /* 路由跳转 */
-          router.push(checktab.path)
-        } else {
-          // 不是同一个系统则需要跳转
-          window.location.href = `${findRootPath(routeStore.routes, checktab.path)}${checktab.path}`
-        }
-      } else {
-        // 如果删除的是当前选中,则跳转到最后一个,否则只删除
-        if (drawerStore.value.selected[0] === targetKey) {
-          var checktab = navigationStore.value.tabs[navigationStore.value.tabs.length - 1]
-          var lastMenuPath = findRootPath(routeStore.routes, checktab.path)
-          //判断是否同一系统
-          if (drawerStore.value.selectFirstMenuPath[0] == lastMenuPath) {
-            /* 修改选中子节点 */
-            drawerStore.value.changeSelected([checktab.path])
-            /* 路由跳转 */
-            router.push(checktab.path)
-          } else {
-            // 不是同一个系统则需要跳转
-            window.location.href = `${findRootPath(routeStore.routes, checktab.path)}${checktab.path}`
-          }
-        }
-        navigationStore.value.removeTab(targetKey)
-      }
-    }
-  } else {
-    if (navigationStore.tabs.length == 1) {
-      /* 最后一个不允许删除 */
-      return
-    }
-    navigationStore.removeTab(targetKey)
-    if (navigationStore.tabs.length > 0) {
-      //若点击的是tabs最后，则找前一个，反之则找最后一个
-      var checktab = {}
-      if (navigationStore.tabs.findIndex((tab) => tab.key === targetKey) == navigationStore.tabs.length - 1) {
-        checktab = navigationStore.tabs[navigationStore.tabs.length - 2]
-      } else {
-        checktab = navigationStore.tabs[navigationStore.tabs.length - 1]
-      }
+// const remove = (targetKey) => {
+//   if (isQiankun) {
+//     // 若点击的是最后一个tabs,则跳转综合首页
+//     if (navigationStore.value.tabs.length == 1) {
+//       drawerStore.value.AddSelectFirstMenuPath(['/'])
+//       drawerStore.value.changeSelected([null])
+//       window.location.href = '/'
+//     } else {
+//       // 判断删除的是不是最后一个，若不是则只删除
+//       if (navigationStore.value.tabs.findIndex((tab) => tab.key === targetKey) === navigationStore.value.tabs.length - 1) {
+//         navigationStore.value.removeTab(targetKey)
+//         var checktab = navigationStore.value.tabs[navigationStore.value.tabs.length - 2]
+//         var lastMenuPath = findRootPath(routeStore.routes, checktab.path)
+//         //判断是否同一系统
+//         if (drawerStore.value.selectFirstMenuPath[0] == lastMenuPath) {
+//           /* 修改选中子节点 */
+//           drawerStore.value.changeSelected([checktab.path])
+//           /* 路由跳转 */
+//           router.push(checktab.path)
+//         } else {
+//           // 不是同一个系统则需要跳转
+//           window.location.href = `${findRootPath(routeStore.routes, checktab.path)}${checktab.path}`
+//         }
+//       } else {
+//         // 如果删除的是当前选中,则跳转到最后一个,否则只删除
+//         if (drawerStore.value.selected[0] === targetKey) {
+//           var checktab = navigationStore.value.tabs[navigationStore.value.tabs.length - 1]
+//           var lastMenuPath = findRootPath(routeStore.routes, checktab.path)
+//           //判断是否同一系统
+//           if (drawerStore.value.selectFirstMenuPath[0] == lastMenuPath) {
+//             /* 修改选中子节点 */
+//             drawerStore.value.changeSelected([checktab.path])
+//             /* 路由跳转 */
+//             router.push(checktab.path)
+//           } else {
+//             // 不是同一个系统则需要跳转
+//             window.location.href = `${findRootPath(routeStore.routes, checktab.path)}${checktab.path}`
+//           }
+//         }
+//         navigationStore.value.removeTab(targetKey)
+//       }
+//     }
+//   } else {
+//     if (navigationStore.tabs.length == 1) {
+//       /* 最后一个不允许删除 */
+//       return
+//     }
+//     navigationStore.removeTab(targetKey)
+//     if (navigationStore.tabs.length > 0) {
+//       //若点击的是tabs最后，则找前一个，反之则找最后一个
+//       var checktab = {}
+//       if (navigationStore.tabs.findIndex((tab) => tab.key === targetKey) == navigationStore.tabs.length - 1) {
+//         checktab = navigationStore.tabs[navigationStore.tabs.length - 2]
+//       } else {
+//         checktab = navigationStore.tabs[navigationStore.tabs.length - 1]
+//       }
 
-      var lastMenuPath = findRootPath(routeStore.routes, checktab.path)
-      //判断是否同一系统
-      if (drawerStore.selectFirstMenuPath[0] == lastMenuPath) {
-        /* 修改选中子节点 */
-        drawerStore.changeSelected([checktab.path])
-        /* 路由跳转 */
-        router.push(checktab.path)
-      } else {
-        router.push(lastMenuPath)
-        drawerStore.AddSelectFirstMenuPath([lastMenuPath])
-      }
-    } else {
-      drawerStore.changeSelected([null])
-    }
-  }
-}
+//       var lastMenuPath = findRootPath(routeStore.routes, checktab.path)
+//       //判断是否同一系统
+//       if (drawerStore.selectFirstMenuPath[0] == lastMenuPath) {
+//         /* 修改选中子节点 */
+//         drawerStore.changeSelected([checktab.path])
+//         /* 路由跳转 */
+//         router.push(checktab.path)
+//       } else {
+//         router.push(lastMenuPath)
+//         drawerStore.AddSelectFirstMenuPath([lastMenuPath])
+//       }
+//     } else {
+//       drawerStore.changeSelected([null])
+//     }
+//   }
+// }
 
-const onEdit = (targetKey, action) => {
-  if (action === 'add') {
-    add()
-  } else {
-    remove(targetKey)
-  }
-}
+// const onEdit = (targetKey, action) => {
+//   if (action === 'add') {
+//     add()
+//   } else {
+//     remove(targetKey)
+//   }
+// }
 
 /* 监听语言变化重新加载Menu菜单 */
 if (!isQiankun) {
