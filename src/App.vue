@@ -1,7 +1,7 @@
 <template>
   <div class="SubVue3Demo">
     <layout v-if="!isQiankun && userStore.access_token" style="height: 64px; width: 100vw">
-      <a-layout-header class="DemoAppHeader" :class="drawerStore.theme == 'light' ? 'darkColor' : 'lightColor'">
+      <a-layout-header class="DemoAppHeader" :class="drawerStore.theme == 'light' ? 'lightColor' : 'darkColor'">
         <div style="width: 100vw; display: flex; justify-content: space-between">
           <div style="width: 220px">
             <a-image :src="avatarImageURL" :preview="false" style="height: 55px; line-height: 55px; margin-left: 20px" />
@@ -20,8 +20,8 @@
         </div>
       </a-layout-header>
     </layout>
-    <a-layout style="height: calc(100vh - 64px)" v-if="userStore.access_token">
-      <a-layout-sider class="SubSider" :width="drawerStore.menuwidth">
+    <a-layout style="height: calc(100vh - 96px)" v-if="userStore.access_token">
+      <a-layout-sider class="SubSider" :class="drawerStore.theme == 'light' ? 'lightColor' : 'darkColor'"  :width="drawerStore.menuwidth">
         <a-menu
           class="SubMenuStyle"
           v-model:openKeys="drawerStore.foldmenu"
@@ -34,9 +34,10 @@
           @select="menuSelect"
         ></a-menu>
       </a-layout-sider>
+      <div class="menuBGWaterLogo"></div>
       <a-layout>
         <a-layout-content>
-          <a-tabs class="tabsClass" size="small" v-model:activeKey="drawerStore.selected[0]" type="editable-card" @tabClick="tabclick" @edit="onEdit" hide-add>
+          <!-- <a-tabs class="tabsClass" size="small" v-model:activeKey="drawerStore.selected[0]" type="editable-card" @tabClick="tabclick" @edit="onEdit" hide-add>
             <a-tab-pane
               v-model="navigationStore.tabs"
               v-for="pane in navigationStore.tabs"
@@ -45,10 +46,16 @@
               :closable="pane.closable"
             >
             </a-tab-pane>
-          </a-tabs>
-          <div style="height: calc(100vh - 64px - 35px - 36px)">
-            <router-view></router-view>
-          </div>
+          </a-tabs> -->
+          <a-config-provider :locale="navigationStore.language == 'zh' ? zhCN : enUS">
+            <div style="height: calc(100vh - 96px - 35px)">
+              <router-view v-slot="{ Component }">
+                <keep-alive :include="includedComponents">
+                  <component :is="Component" :key="route.path"></component>
+                </keep-alive>
+              </router-view>
+            </div>
+          </a-config-provider>
         </a-layout-content>
         <a-layout-footer class="SubFooterCss"> <span style="margin-right: 20px">Copyright © 2024 中冶京诚数字科技（北京）有限公司</span></a-layout-footer>
       </a-layout>
@@ -69,12 +76,12 @@
 </template>
 
 <script setup>
-import { ref, watch, watchEffect, h } from 'vue'
+import { ref, watch, watchEffect, h,computed  } from 'vue'
 import * as Icons from '@ant-design/icons-vue'
 import { useDrawerStore, useUserStore, useRouteStore, useNavigationStore } from './store/index.js'
 import { useGlobalState } from './shared/useGlobalState'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRouter,useRoute } from 'vue-router'
 import { qiankunWindow } from 'vite-plugin-qiankun/dist/helper.js'
 
 /* 获取Logo图片 */
@@ -83,10 +90,13 @@ import PublicDrawers from '@/components/PublicDrawers.vue'
 import avatarImageW from '@/assets/images/Blacklogo.png'
 import avatarImageB from '@/assets/images/WhiteLogo.png'
 import { Layout } from 'ant-design-vue'
+import zhCN from 'ant-design-vue/es/locale/zh_CN'
+import 'dayjs/locale/zh-cn'
 
 const i18n = useI18n()
 var isQiankun = qiankunWindow.__POWERED_BY_QIANKUN__
 const router = useRouter()
+const route = useRoute()
 const { globalStore } = useGlobalState()
 
 var userStore = ref({})
@@ -99,9 +109,7 @@ if (!isQiankun) {
   userStore = useUserStore()
   drawerStore = useDrawerStore()
   navigationStore = useNavigationStore()
-
   avatarImageURL.value = drawerStore.theme == 'dark' ? avatarImageW : avatarImageB
-
   /* 自定义Icon图标 */
   MyIcon.value = createFromIconfontCN({
     scriptUrl: '//at.alicdn.com/t/c/font_4403016_8cg3gq786vb.js' // 在 iconfont.cn 上生成
@@ -115,6 +123,24 @@ if (!isQiankun) {
     }
   })
 }
+
+const keepAliveComponents = ref([])
+// 计算属性：根据路由元信息动态决定缓存的组件
+const includedComponents = computed(() => {
+  // 可以根据路由的 meta 信息或其他业务逻辑来控制缓存
+  // 假设路由有 meta 信息控制是否缓存
+  if (route.meta.IsKeepAlive) {
+    keepAliveComponents.value.push(route.meta.KeepAliveName) // 路由名称作为缓存组件
+  } else {
+    //判断是不是存在缓存
+    var index = keepAliveComponents.value.indexOf(route.meta.KeepAliveName)
+    if (index !== -1) {
+      keepAliveComponents.value.splice(index, 1)
+    }
+  }
+  // 也可以在此根据其他条件进行动态添加/删除组件
+  return keepAliveComponents.value
+})
 
 const menuClick = (val) => {
   router.push({ path: val.item.path })
@@ -385,16 +411,51 @@ const handleOk = () => {
 .SubVue3Demo {
   .SubSider {
     .SubMenuStyle {
-      max-height: calc(100vh - 64px);
+      max-height: calc(100vh - 96px);
       overflow-y: auto;
+      background-color: #043684;
+
+      .ant-menu-sub {
+        background-color: #051a5a;
+      }
+      .ant-menu-item-selected {
+        background: linear-gradient(to right, #80c3f7, #2e72ba, #2a6cb3);
+        border-radius: 5px;
+      }
+    }
+
+    // 整个滚动条区域
+    ::-webkit-scrollbar {
+      width: 5px;
+      background-color: rgb(161, 162, 162);
+      border-radius: 5px;
+    }
+
+    // 滚动轴区域
+    ::-webkit-scrollbar-thumb {
+      background-color: rgb(202, 202, 202);
+      border-radius: 5px;
     }
   }
 
-  .tabsClass {
-    .ant-tabs-nav {
-      margin: 0px !important;
-    }
+  .menuBGWaterLogo {
+    background-image: url('/src/assets/images/menuBG.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    pointer-events: none;
+    position: absolute;
+    bottom: 0px;
+    left: 0px;
+    height: calc(100vh - 180px);
+    width: 120px;
   }
+
+  // .tabsClass {
+  //   .ant-tabs-nav {
+  //     margin: 0px !important;
+  //   }
+  // }
 
   .SubFooterCss {
     text-align: right;

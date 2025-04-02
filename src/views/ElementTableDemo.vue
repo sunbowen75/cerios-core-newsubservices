@@ -1,67 +1,68 @@
 <template>
-  <div>
-    <el-input v-model="UserNameKey" style="width: 240px; margin: 10px 20px" placeholder="请输入姓名" clearable />
-    <el-button plain @click="getTableData">查询数据</el-button>
-    <el-button type="primary" plain @click="OpenDialog">添加用户</el-button>
+  <div class="ElementTableDemo">
+    <div style="height: 50px; line-height: 50px">
+      <el-input v-model="UserNameKey" style="width: 240px; margin: 10px 20px" placeholder="请输入姓名" clearable />
+      <el-button plain @click="getTableData">查询数据</el-button>
+      <el-button type="primary" plain @click="OpenDialog">添加用户</el-button>
+    </div>
+
+    <el-table ref="tableRef" row-key="date"  :data="tableData" height="calc(100vh - 96px - 35px - 50px - 50px)">
+      <el-table-column align="center" prop="name" label="姓名" width="280" />
+      <el-table-column align="center" prop="address" label="地址" min-width="200" />
+      <el-table-column align="center" prop="createName" label="创建人" min-width="200" />
+      <el-table-column align="center" prop="createTime" label="创建时间" min-width="200">
+        <template #default="scope">
+          {{ formatDateTime(scope.row.createTime) }}
+        </template>
+      </el-table-column>
+      <el-table-column align="center" prop="modifyName" label="修改人员" min-width="200" />
+      <el-table-column align="center" prop="modifyTime" label="修改时间" min-width="200">
+        <template #default="scope">
+          <span v-if="scope.row.modifyTime">
+            {{ formatDateTime(scope.row.modifyTime) }}
+          </span>
+          <span v-else>
+            {{ scope.row.modifyTime }}
+          </span>
+        </template>
+      </el-table-column>
+
+      <el-table-column align="center" fixed="right" label="操作" min-width="120">
+        <template #default="scope">
+          <el-button link type="primary" size="small" @click="Edit(scope.row)">编辑</el-button>
+          <el-button link type="primary" size="small" @click="Delete(scope.row.id)">删除</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <el-pagination
+      class="paginationStyle"
+      v-model:current-page="modalCurrentPage"
+      v-model:page-size="modalCurrentPageSize"
+      :page-sizes="[15, 20, 30, 50, 100]"
+      layout="sizes, prev, pager, next"
+      :total="modalTotalCount"
+      @size-change="handleSizeChange"
+      @current-change="handleCurrentChange"
+    />
+
+    <el-dialog v-model="dialogFormVisible" :title="dialogTitle" width="500">
+      <el-form :model="form">
+        <el-form-item label="姓名" :label-width="formLabelWidth">
+          <el-input v-model="form.name" autocomplete="off" style="width: 280px" />
+        </el-form-item>
+        <el-form-item label="地址" :label-width="formLabelWidth">
+          <el-input v-model="form.address" autocomplete="off" style="width: 280px" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="dialogFormVisible = false">取消</el-button>
+          <el-button type="primary" @click="handleOk"> 确认 </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
-
-  <el-table ref="tableRef" row-key="date" :data="tableData" style="width: 100%">
-    <el-table-column align="center" prop="name" label="姓名" width="280" />
-    <el-table-column align="center" prop="address" label="地址" min-width="200" />
-    <el-table-column align="center" prop="createName" label="创建人" min-width="200" />
-    <el-table-column align="center" prop="createTime" label="创建时间" min-width="200">
-      <template #default="scope">
-        {{ formatDateTime(scope.row.createTime) }}
-      </template>
-    </el-table-column>
-    <el-table-column align="center" prop="modifyName" label="修改人员" min-width="200" />
-    <el-table-column align="center" prop="modifyTime" label="修改时间" min-width="200">
-      <template #default="scope">
-        <span v-if="scope.row.modifyTime">
-          {{ formatDateTime(scope.row.modifyTime) }}
-        </span>
-        <span v-else>
-          {{ scope.row.modifyTime }}
-        </span>
-      </template>
-    </el-table-column>
-
-    <el-table-column align="center" fixed="right" label="操作" min-width="120">
-      <template #default="scope">
-        <el-button link type="primary" size="small" @click="Edit(scope.row)">编辑</el-button>
-        <el-button link type="primary" size="small" @click="Delete(scope.row.id)">删除</el-button>
-      </template>
-    </el-table-column>
-  </el-table>
-
-  <el-pagination
-    hide-on-single-page
-    style="margin: 10px 0px 0px 10px"
-    v-model:current-page="modalCurrentPage"
-    v-model:page-size="modalCurrentPageSize"
-    :page-sizes="[10, 20, 30, 50, 100]"
-    layout="sizes, prev, pager, next"
-    :total="modalTotalCount"
-    @size-change="handleSizeChange"
-    @current-change="handleCurrentChange"
-  />
-
-  <el-dialog v-model="dialogFormVisible" :title="dialogTitle" width="500">
-    <el-form :model="form">
-      <el-form-item label="姓名" :label-width="formLabelWidth">
-        <el-input v-model="form.name" autocomplete="off" style="width: 280px" />
-      </el-form-item>
-      <el-form-item label="地址" :label-width="formLabelWidth">
-        <el-input v-model="form.address" autocomplete="off" style="width: 280px" />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <div class="dialog-footer">
-        <el-button @click="dialogFormVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleOk"> 确认 </el-button>
-      </div>
-    </template>
-  </el-dialog>
 </template>
 
 <script lang="ts" setup>
@@ -93,7 +94,7 @@ const filterTag = (value: string, row: User) => {
 
 const tableData = ref<User[]>()
 var modalCurrentPage = ref(1)
-var modalCurrentPageSize = ref(10)
+var modalCurrentPageSize = ref(15)
 var modalTotalCount = ref(0)
 
 /* 获取用户列表 */
@@ -217,3 +218,18 @@ onMounted(() => {
   getTableData()
 })
 </script>
+<style lang="scss">
+.ElementTableDemo {
+  height: 100%;
+  position: relative;
+
+  .paginationStyle {
+    height: 50px;
+    line-height: 50px;
+    position: absolute;
+    padding-right: 30px;
+    right: 0px;
+    bottom: 0px;
+  }
+}
+</style>

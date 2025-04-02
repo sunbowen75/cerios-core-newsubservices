@@ -8,21 +8,9 @@ import pinia from './store/index'
 import { setupI18n } from './lang/i18n.js'
 import { initAxiosInstances } from './utils/request.js'
 import actions from './shared/actions'
-import {
-  renderWithQiankun,
-  qiankunWindow,
-} from 'vite-plugin-qiankun/dist/helper'
-import {
-  useUserStore,
-  useDrawerStore,
-  useRouteStore,
-  useNavigationStore,
-} from './store/index'
-import {
-  initGlobalStateListener,
-  clearGlobalStateListener,
-  addGlobalStateListener,
-} from './shared/globalStateManager'
+import { renderWithQiankun, qiankunWindow } from 'vite-plugin-qiankun/dist/helper'
+import { useUserStore, useDrawerStore, useRouteStore, useNavigationStore } from './store/index'
+import { initGlobalStateListener, clearGlobalStateListener, addGlobalStateListener } from './shared/globalStateManager'
 
 // 引入SurelyVue
 import '@surely-vue/table/dist/index.less'
@@ -58,7 +46,7 @@ async function render(props = {}) {
   }
 
   initAxiosInstances(userStore)
-  
+
   const i18n = await setupI18n(navigationStore.language)
 
   //获取动态路由
@@ -69,11 +57,7 @@ async function render(props = {}) {
   })
   instance.use(router)
   instance.use(i18n)
-  instance.mount(
-    container
-      ? container.querySelector(`#${import.meta.env.VITE_APP_APPNAME}-subApp`)
-      : `#${import.meta.env.VITE_APP_APPNAME}-subApp`
-  )
+  instance.mount(container ? container.querySelector(`#${import.meta.env.VITE_APP_APPNAME}-subApp`) : `#${import.meta.env.VITE_APP_APPNAME}-subApp`)
 }
 
 // 如何独立运行微应用？
@@ -82,11 +66,20 @@ if (!qiankunWindow.__POWERED_BY_QIANKUN__) {
   render()
 }
 
+const handleMainAppEvent = (event) => {
+  const { menu, path } = event.detail
+  if (menu == `/${import.meta.env.VITE_APP_APPNAME}`) {
+    // 使用 Vue Router 跳转路由
+    router.push(path)
+  }
+}
+
 renderWithQiankun({
   mount(props) {
     render(props)
     if (qiankunWindow.__POWERED_BY_QIANKUN__) {
       initGlobalStateListener(props)
+      window.addEventListener('main-app-trigger-route', handleMainAppEvent)
     }
   },
   bootstrap() {
@@ -100,6 +93,7 @@ renderWithQiankun({
     instance = null
     if (qiankunWindow.__POWERED_BY_QIANKUN__) {
       clearGlobalStateListener()
+      window.removeEventListener('main-app-trigger-route', handleMainAppEvent)
     }
-  },
+  }
 })
