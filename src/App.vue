@@ -1,0 +1,426 @@
+<template>
+  <div class="SubVue3Demo">
+    <layout v-if="!isQiankun && userStore.access_token" style="height: 64px; width: 100vw">
+      <a-layout-header class="DemoAppHeader" :class="drawerStore.theme == 'light' ? 'darkColor' : 'lightColor'">
+        <div style="width: 100vw; display: flex; justify-content: space-between">
+          <div style="width: 220px">
+            <a-image :src="avatarImageURL" :preview="false" style="height: 55px; line-height: 55px; margin-left: 20px" />
+          </div>
+
+          <div class="IconF">
+            <div class="IconS" @click="showDrawer">
+              <MyIcon type="cerios-shezhi" style="font-size: 22px"></MyIcon>
+            </div>
+            <div class="IconS" @click="logoff">
+              <div style="height: 2px"></div>
+              <MyIcon type="cerios-Exit" style="font-size: 25px"></MyIcon>
+            </div>
+            <div class="loginname">{{ userStore.loginname }}</div>
+          </div>
+        </div>
+      </a-layout-header>
+    </layout>
+    <a-layout style="height: calc(100vh - 64px)" v-if="userStore.access_token">
+      <a-layout-sider class="SubSider" :width="drawerStore.menuwidth">
+        <a-menu
+          class="SubMenuStyle"
+          v-model:openKeys="drawerStore.foldmenu"
+          v-model:selectedKeys="drawerStore.selected"
+          :style="{ width: drawerStore.menuwidth }"
+          mode="inline"
+          :theme="drawerStore.theme"
+          :items="items"
+          @click="menuClick"
+          @select="menuSelect"
+        ></a-menu>
+      </a-layout-sider>
+      <a-layout>
+        <a-layout-content>
+          <a-tabs class="tabsClass" size="small" v-model:activeKey="drawerStore.selected[0]" type="editable-card" @tabClick="tabclick" @edit="onEdit" hide-add>
+            <a-tab-pane
+              v-model="navigationStore.tabs"
+              v-for="pane in navigationStore.tabs"
+              :key="pane.key"
+              :tab="$t(String(pane.i18nKey))"
+              :closable="pane.closable"
+            >
+            </a-tab-pane>
+          </a-tabs>
+          <div style="height: calc(100vh - 64px - 35px - 36px)">
+            <router-view></router-view>
+          </div>
+        </a-layout-content>
+        <a-layout-footer class="SubFooterCss"> <span style="margin-right: 20px">Copyright © 2024 中冶京诚数字科技（北京）有限公司</span></a-layout-footer>
+      </a-layout>
+    </a-layout>
+    <a-layout v-else>
+      <router-view></router-view>
+    </a-layout>
+  </div>
+  <!-- 退出弹窗 -->
+  <div>
+    <a-modal style="height: 500px" v-model:open="exitModal" title="提示" @ok="handleOk">
+      <p>确认退出吗？</p>
+    </a-modal>
+  </div>
+  <div>
+    <PublicDrawers></PublicDrawers>
+  </div>
+</template>
+
+<script setup>
+import { ref, watch, watchEffect, h } from 'vue'
+import * as Icons from '@ant-design/icons-vue'
+import { useDrawerStore, useUserStore, useRouteStore, useNavigationStore } from './store/index.js'
+import { useGlobalState } from './shared/useGlobalState'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { qiankunWindow } from 'vite-plugin-qiankun/dist/helper.js'
+
+/* 获取Logo图片 */
+import { createFromIconfontCN } from '@ant-design/icons-vue'
+import PublicDrawers from '@/components/PublicDrawers.vue'
+import avatarImageW from '@/assets/images/Blacklogo.png'
+import avatarImageB from '@/assets/images/WhiteLogo.png'
+import { Layout } from 'ant-design-vue'
+
+const i18n = useI18n()
+var isQiankun = qiankunWindow.__POWERED_BY_QIANKUN__
+const router = useRouter()
+const { globalStore } = useGlobalState()
+
+var userStore = ref({})
+var drawerStore = ref({})
+var navigationStore = ref({})
+var avatarImageURL = ref('')
+const MyIcon = ref({})
+const routeStore = useRouteStore()
+if (!isQiankun) {
+  userStore = useUserStore()
+  drawerStore = useDrawerStore()
+  navigationStore = useNavigationStore()
+
+  avatarImageURL.value = drawerStore.theme == 'dark' ? avatarImageW : avatarImageB
+
+  /* 自定义Icon图标 */
+  MyIcon.value = createFromIconfontCN({
+    scriptUrl: '//at.alicdn.com/t/c/font_4403016_8cg3gq786vb.js' // 在 iconfont.cn 上生成
+  })
+} else {
+  watchEffect(() => {
+    if (globalStore.value) {
+      userStore.value = globalStore.value.userStore
+      drawerStore.value = globalStore.value.drawerStore
+      navigationStore.value = globalStore.value.navigationStore
+    }
+  })
+}
+
+const menuClick = (val) => {
+  router.push({ path: val.item.path })
+}
+
+const menuSelect = (val) => {
+  if (isQiankun) {
+    if (
+      !navigationStore.value.tabs.some((element) => {
+        return element.key === val.key
+      })
+    ) {
+      navigationStore.value.addTabs({
+        key: val.key,
+        title: val.item.title,
+        path: val.item.path,
+        i18nKey: val.item.i18nKey
+      })
+    }
+    drawerStore.value.changeSelected(val.selectedKeys)
+    drawerStore.value.setFoldmenu(val.keyPath)
+  } else {
+    if (
+      !navigationStore.tabs.some((element) => {
+        return element.key === val.key
+      })
+    ) {
+      navigationStore.addTabs({
+        key: val.key,
+        title: val.item.title,
+        path: val.item.path,
+        i18nKey: val.item.i18nKey
+      })
+    }
+    drawerStore.changeSelected(val.selectedKeys)
+    drawerStore.setFoldmenu(val.keyPath)
+  }
+}
+
+// 动态映射图标
+const getIconComponent = (iconName) => {
+  return Icons[iconName] ? Icons[iconName] : Icons['QuestionCircleOutlined'] // 提供一个默认图标
+}
+
+//构造菜单Item数据
+const generateMenuData = (routes) => {
+  return routes.map((route) => {
+    const menuItem = {
+      key: route.path || route.name,
+      label: route.i18nKey == '' ? route.name : i18n.t(route.i18nKey),
+      title: route.i18nKey == '' ? route.name : i18n.t(route.i18nKey), //route.name
+      path: route.path,
+      i18nKey: route.i18nKey
+    }
+    if (route.icon) {
+      // 在你的动态菜单项配置中使用
+      menuItem.icon = () => {
+        const IconComponent = getIconComponent(route.icon) // 获取对应的图标组件
+        return h(IconComponent)
+      }
+    }
+    if (route.children && route.children.length > 0) {
+      menuItem.children = generateMenuData(route.children)
+    }
+    return menuItem
+  })
+}
+
+var items = ref([])
+async function loadMenuItems() {
+  if (!isQiankun) {
+    await routeStore.loadRoutes(userStore.userRoles)
+  } else {
+    await routeStore.loadRoutes(userStore.value.userRoles)
+  }
+  const buildRouteSource = routeStore.routes.filter((item) => item.path == `/${import.meta.env.VITE_APP_APPNAME}`)
+  const matchedItem = buildRouteSource.length > 0 ? buildRouteSource[0].children : []
+  items.value = generateMenuData(matchedItem)
+}
+loadMenuItems()
+
+/* tab功能 */
+function findRootPath(routes, targetPath) {
+  function recursiveSearch(routeList, currentRootPath) {
+    for (const route of routeList) {
+      if (route.path === targetPath) {
+        return currentRootPath || route.path // 找到目标路径，返回当前根节点路径
+      }
+      if (route.children && route.children.length > 0) {
+        // 继续在子节点中搜索
+        const result = recursiveSearch(route.children, currentRootPath || route.path)
+        if (result) {
+          return result // 如果在子节点中找到了，返回结果
+        }
+      }
+    }
+    return null // 未找到目标路径
+  }
+
+  // 从根节点开始搜索
+  return recursiveSearch(routes, '') || '/'
+}
+const tabclick = (key) => {
+  if (isQiankun) {
+    const entity = navigationStore.value.tabs.find((obj) => obj.key === key)
+    if (entity) {
+      /* 改变选中的一级路由节点 */
+      var newSelectFirstMenuPath = findRootPath(routeStore.routes, entity.path)
+      if (newSelectFirstMenuPath == '/') {
+        drawerStore.value.AddSelectFirstMenuPath(['/'])
+        router.push({ path: entity.path })
+      } else {
+        if (newSelectFirstMenuPath != drawerStore.value.selectFirstMenuPath[0]) {
+          window.location.href = `${findRootPath(routeStore.routes, entity.path)}${entity.path}`
+        } else {
+          router.push({ path: entity.path })
+          drawerStore.value.changeSelected([entity.path])
+        }
+      }
+    }
+  } else {
+    const entity = navigationStore.tabs.find((obj) => obj.key === key)
+    if (entity) {
+      router.push({ path: entity.path })
+    }
+  }
+}
+
+const add = () => {}
+
+const remove = (targetKey) => {
+  if (isQiankun) {
+    // 若点击的是最后一个tabs,则跳转综合首页
+    if (navigationStore.value.tabs.length == 1) {
+      drawerStore.value.AddSelectFirstMenuPath(['/'])
+      drawerStore.value.changeSelected([null])
+      window.location.href = '/'
+    } else {
+      // 判断删除的是不是最后一个，若不是则只删除
+      if (navigationStore.value.tabs.findIndex((tab) => tab.key === targetKey) === navigationStore.value.tabs.length - 1) {
+        navigationStore.value.removeTab(targetKey)
+        var checktab = navigationStore.value.tabs[navigationStore.value.tabs.length - 2]
+        var lastMenuPath = findRootPath(routeStore.routes, checktab.path)
+        //判断是否同一系统
+        if (drawerStore.value.selectFirstMenuPath[0] == lastMenuPath) {
+          /* 修改选中子节点 */
+          drawerStore.value.changeSelected([checktab.path])
+          /* 路由跳转 */
+          router.push(checktab.path)
+        } else {
+          // 不是同一个系统则需要跳转
+          window.location.href = `${findRootPath(routeStore.routes, checktab.path)}${checktab.path}`
+        }
+      } else {
+        // 如果删除的是当前选中,则跳转到最后一个,否则只删除
+        if (drawerStore.value.selected[0] === targetKey) {
+          var checktab = navigationStore.value.tabs[navigationStore.value.tabs.length - 1]
+          var lastMenuPath = findRootPath(routeStore.routes, checktab.path)
+          //判断是否同一系统
+          if (drawerStore.value.selectFirstMenuPath[0] == lastMenuPath) {
+            /* 修改选中子节点 */
+            drawerStore.value.changeSelected([checktab.path])
+            /* 路由跳转 */
+            router.push(checktab.path)
+          } else {
+            // 不是同一个系统则需要跳转
+            window.location.href = `${findRootPath(routeStore.routes, checktab.path)}${checktab.path}`
+          }
+        }
+        navigationStore.value.removeTab(targetKey)
+      }
+    }
+  } else {
+    if (navigationStore.tabs.length == 1) {
+      /* 最后一个不允许删除 */
+      return
+    }
+    navigationStore.removeTab(targetKey)
+    if (navigationStore.tabs.length > 0) {
+      //若点击的是tabs最后，则找前一个，反之则找最后一个
+      var checktab = {}
+      if (navigationStore.tabs.findIndex((tab) => tab.key === targetKey) == navigationStore.tabs.length - 1) {
+        checktab = navigationStore.tabs[navigationStore.tabs.length - 2]
+      } else {
+        checktab = navigationStore.tabs[navigationStore.tabs.length - 1]
+      }
+
+      var lastMenuPath = findRootPath(routeStore.routes, checktab.path)
+      //判断是否同一系统
+      if (drawerStore.selectFirstMenuPath[0] == lastMenuPath) {
+        /* 修改选中子节点 */
+        drawerStore.changeSelected([checktab.path])
+        /* 路由跳转 */
+        router.push(checktab.path)
+      } else {
+        router.push(lastMenuPath)
+        drawerStore.AddSelectFirstMenuPath([lastMenuPath])
+      }
+    } else {
+      drawerStore.changeSelected([null])
+    }
+  }
+}
+
+const onEdit = (targetKey, action) => {
+  if (action === 'add') {
+    add()
+  } else {
+    remove(targetKey)
+  }
+}
+
+/* 监听语言变化重新加载Menu菜单 */
+if (!isQiankun) {
+  watch(
+    () => navigationStore.language,
+    () => {
+      i18n.locale.value = navigationStore.language
+      loadMenuItems()
+    }
+  )
+
+  watch(
+    () => userStore.access_token,
+    () => {
+      loadMenuItems()
+    }
+  )
+
+  /* 监听主题变化加载背景图片 */
+  watch(
+    () => drawerStore.theme,
+    () => {
+      avatarImageURL.value = drawerStore.theme == 'dark' ? avatarImageW : avatarImageB
+    }
+  )
+} else {
+  watch(
+    () => navigationStore.value.language,
+    () => {
+      i18n.locale.value = navigationStore.value.language
+      loadMenuItems()
+    }
+  )
+}
+
+/* 展示设置抽屉 */
+const showDrawer = () => {
+  drawerStore.setOpen(true)
+}
+/* 退出按钮相关 */
+const exitModal = ref(false)
+const logoff = () => {
+  exitModal.value = true
+}
+
+const handleOk = () => {
+  const mainRouter = useRouteStore()
+  navigationStore.removeAllTab()
+  exitModal.value = false
+  userStore.removeUserMessage()
+  mainRouter.clearnRoutes()
+  router.push({ path: '/Login' })
+  drawerStore.AddSelectFirstMenuPath(['/'])
+}
+</script>
+<style lang="scss">
+.SubVue3Demo {
+  .SubSider {
+    .SubMenuStyle {
+      max-height: calc(100vh - 64px);
+      overflow-y: auto;
+    }
+  }
+
+  .tabsClass {
+    .ant-tabs-nav {
+      margin: 0px !important;
+    }
+  }
+
+  .SubFooterCss {
+    text-align: right;
+    height: 35px;
+    line-height: 35px;
+    background-color: #e3e3e3 !important;
+    bottom: 0px;
+    right: 0px;
+    padding: 0px !important;
+  }
+
+  .DemoAppHeader {
+    padding-inline: 0px !important;
+
+    .IconF {
+      display: flex;
+      margin-right: 20px;
+      .IconS {
+        text-align: center;
+        width: 40px;
+      }
+      .IconS:hover {
+        background-color: rgb(230, 229, 229);
+        cursor: pointer;
+      }
+    }
+  }
+}
+</style>

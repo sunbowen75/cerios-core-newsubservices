@@ -1,0 +1,7 @@
+/* 设置header颜色样式 */
+.darkColor {
+  background-color: rgb(0, 21, 41) !important;
+}
+.lightColor {
+  background-color: rgb(255, 255, 255) !important;
+}

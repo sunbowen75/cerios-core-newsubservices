@@ -1,0 +1,105 @@
+import { createApp, ref } from 'vue'
+/* 引入全局css配置文件 */
+import '@/assets/css/common.css'
+import App from './App.vue'
+import 'ant-design-vue/dist/reset.css'
+import router from './router'
+import pinia from './store/index'
+import { setupI18n } from './lang/i18n.js'
+import { initAxiosInstances } from './utils/request.js'
+import actions from './shared/actions'
+import {
+  renderWithQiankun,
+  qiankunWindow,
+} from 'vite-plugin-qiankun/dist/helper'
+import {
+  useUserStore,
+  useDrawerStore,
+  useRouteStore,
+  useNavigationStore,
+} from './store/index'
+import {
+  initGlobalStateListener,
+  clearGlobalStateListener,
+  addGlobalStateListener,
+} from './shared/globalStateManager'
+
+// 引入SurelyVue
+import '@surely-vue/table/dist/index.less'
+import STable from '@surely-vue/table'
+import { setLicenseKey } from '@surely-vue/table'
+setLicenseKey(import.meta.env.VITE_STABLESECRIT)
+
+let instance = null
+var userStore = ref({})
+var navigationStore = ref({})
+var drawerStore = ref({})
+
+async function render(props = {}) {
+  const { container } = props
+  instance = createApp(App)
+  instance.use(STable)
+  instance.use(pinia)
+  const routeStore = useRouteStore()
+
+  if (qiankunWindow.__POWERED_BY_QIANKUN__) {
+    actions.setActions(props)
+    console.log('获取全局Store')
+    //获取全局状态
+    await addGlobalStateListener((state, prev) => {
+      userStore = state.userStore
+      drawerStore = state.useDrawerStore
+      navigationStore = state.navigationStore
+    })
+  } else {
+    userStore = useUserStore()
+    navigationStore = useNavigationStore()
+    drawerStore = useDrawerStore()
+  }
+
+  initAxiosInstances(userStore)
+  
+  const i18n = await setupI18n(navigationStore.language)
+
+  //获取动态路由
+  await routeStore.loadRoutes(userStore.userRoles)
+  // 动态添加路由
+  routeStore.routes.forEach((route) => {
+    router.addRoute(route)
+  })
+  instance.use(router)
+  instance.use(i18n)
+  instance.mount(
+    container
+      ? container.querySelector(`#${import.meta.env.VITE_APP_APPNAME}-subApp`)
+      : `#${import.meta.env.VITE_APP_APPNAME}-subApp`
+  )
+}
+
+// 如何独立运行微应用？
+if (!qiankunWindow.__POWERED_BY_QIANKUN__) {
+  console.log('并不是qiankun渲染')
+  render()
+}
+
+renderWithQiankun({
+  mount(props) {
+    render(props)
+    if (qiankunWindow.__POWERED_BY_QIANKUN__) {
+      initGlobalStateListener(props)
+    }
+  },
+  bootstrap() {
+    console.log('%c', 'color:green;', ' ChildOne bootstrap')
+  },
+  update() {
+    console.log('%c', 'color:green;', ' ChildOne update')
+  },
+  unmount(props) {
+    instance.unmount()
+    instance = null
+    if (qiankunWindow.__POWERED_BY_QIANKUN__) {
+      clearGlobalStateListener()
+    }
+  },
+})
