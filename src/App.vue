@@ -1,19 +1,20 @@
 <template>
   <div class="SubVue3Demo">
-    <layout v-if="!isQiankun && userStore.access_token" style="height: 64px; width: 100vw">
+    <layout v-if="!isQiankun && userStore.access_token" style="height: 96px; width: 100vw">
       <a-layout-header class="DemoAppHeader" :class="drawerStore.theme == 'light' ? 'lightColor' : 'darkColor'">
-        <div style="width: 100vw; display: flex; justify-content: space-between">
-          <div style="width: 220px">
-            <a-image :src="avatarImageURL" :preview="false" style="height: 55px; line-height: 55px; margin-left: 20px" />
+        <div style="width: 100vw; display: flex; justify-content: space-between; z-index: 99; background-image: url('/src/assets/images/HeaderBG.png')">
+          <div style="width: 220px; margin-left: 10px">
+            <a-image :src="avatarImageURL" :preview="false" />
           </div>
 
           <div class="IconF">
             <div class="IconS" @click="showDrawer">
-              <MyIcon type="cerios-shezhi" style="font-size: 22px"></MyIcon>
+              <div><SettingOutlined :class="drawerStore.theme == 'dark' ? 'darkColorFont' : ''" style="font-size: 16px" /></div>
+              <!-- <MyIcon type="cerios-shezhi" style="font-size: 22px"></MyIcon> -->
             </div>
             <div class="IconS" @click="logoff">
-              <div style="height: 2px"></div>
-              <MyIcon type="cerios-Exit" style="font-size: 25px"></MyIcon>
+              <div><PoweroffOutlined :class="drawerStore.theme == 'dark' ? 'darkColorFont' : ''" style="font-size: 16px" /></div>
+              <!-- <MyIcon type="cerios-Exit" style="font-size: 25px"></MyIcon> -->
             </div>
             <div class="loginname">{{ userStore.loginname }}</div>
           </div>
@@ -21,7 +22,7 @@
       </a-layout-header>
     </layout>
     <a-layout style="height: calc(100vh - 96px)" v-if="userStore.access_token">
-      <a-layout-sider class="SubSider" :class="drawerStore.theme == 'light' ? 'lightColor' : 'darkColor'"  :width="drawerStore.menuwidth">
+      <a-layout-sider class="SubSider" :class="drawerStore.theme == 'light' ? 'lightColor' : 'darkColor'" :width="drawerStore.menuwidth">
         <a-menu
           class="SubMenuStyle"
           v-model:openKeys="drawerStore.foldmenu"
@@ -76,19 +77,19 @@
 </template>
 
 <script setup>
-import { ref, watch, watchEffect, h,computed  } from 'vue'
+import { ref, watch, watchEffect, h, computed } from 'vue'
 import * as Icons from '@ant-design/icons-vue'
 import { useDrawerStore, useUserStore, useRouteStore, useNavigationStore } from './store/index.js'
 import { useGlobalState } from './shared/useGlobalState'
 import { useI18n } from 'vue-i18n'
-import { useRouter,useRoute } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { qiankunWindow } from 'vite-plugin-qiankun/dist/helper.js'
 
 /* 获取Logo图片 */
-import { createFromIconfontCN } from '@ant-design/icons-vue'
+import { createFromIconfontCN, SettingOutlined, PoweroffOutlined } from '@ant-design/icons-vue'
 import PublicDrawers from '@/components/PublicDrawers.vue'
-import avatarImageW from '@/assets/images/Blacklogo.png'
-import avatarImageB from '@/assets/images/WhiteLogo.png'
+import avatarImageW from '@/assets/images/NewLogo.png'
+import avatarImageB from '@/assets/images/NewLogoW.png'
 import { Layout } from 'ant-design-vue'
 import zhCN from 'ant-design-vue/es/locale/zh_CN'
 import 'dayjs/locale/zh-cn'
@@ -109,7 +110,7 @@ if (!isQiankun) {
   userStore = useUserStore()
   drawerStore = useDrawerStore()
   navigationStore = useNavigationStore()
-  avatarImageURL.value = drawerStore.theme == 'dark' ? avatarImageW : avatarImageB
+  avatarImageURL.value = drawerStore.theme == 'light' ? avatarImageW : avatarImageB
   /* 自定义Icon图标 */
   MyIcon.value = createFromIconfontCN({
     scriptUrl: '//at.alicdn.com/t/c/font_4403016_8cg3gq786vb.js' // 在 iconfont.cn 上生成
@@ -469,6 +470,8 @@ const handleOk = () => {
 
   .DemoAppHeader {
     padding-inline: 0px !important;
+    height: 96px;
+    line-height: 96px;
 
     .IconF {
       display: flex;
@@ -480,6 +483,17 @@ const handleOk = () => {
       .IconS:hover {
         background-color: rgb(230, 229, 229);
         cursor: pointer;
+      }
+
+      .loginname {
+        font-size: 18px;
+        font-weight: 700;
+        text-align: center;
+        line-height: 96px;
+        margin: 0 10px;
+        cursor: pointer;
+        color: #FFF;
+        width: 130px;
       }
     }
   }
