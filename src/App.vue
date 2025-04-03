@@ -213,8 +213,14 @@ const generateMenuData = (routes) => {
 var items = ref([])
 async function loadMenuItems() {
   if (!isQiankun) {
+    if (userStore.access_token == '') {
+      return
+    }
     await routeStore.loadRoutes(userStore.userRoles)
   } else {
+    if (userStore.value.access_token == '') {
+      return
+    }
     await routeStore.loadRoutes(userStore.value.userRoles)
   }
   const buildRouteSource = routeStore.routes.filter((item) => item.path == `/${import.meta.env.VITE_APP_APPNAME}`)
