@@ -49,12 +49,28 @@ async function render(props = {}) {
 
   const i18n = await setupI18n(navigationStore.language)
 
-  //获取动态路由
-  await routeStore.loadRoutes(userStore.userRoles)
-  // 动态添加路由
-  routeStore.routes.forEach((route) => {
+  function addRoutesRecursively(route) {
+    // 直接添加当前路由到 Vue Router
     router.addRoute(route)
-  })
+    // 如果存在子路由，递归添加每个子路由
+    if (route.children && route.children.length > 0) {
+      route.children.forEach((childRoute) => {
+        // 递归调用，继续处理子路由
+        addRoutesRecursively({
+          ...childRoute,
+          path: childRoute.path
+        })
+      })
+    }
+  }
+  if (userStore.access_token != '') {
+    //获取动态路由
+    await routeStore.loadRoutes(userStore.userRoles)
+    routeStore.routes.forEach((route) => {
+      addRoutesRecursively(route)
+    })
+  }
+
   instance.use(router)
   instance.use(i18n)
   instance.mount(container ? container.querySelector(`#${import.meta.env.VITE_APP_APPNAME}-subApp`) : `#${import.meta.env.VITE_APP_APPNAME}-subApp`)
