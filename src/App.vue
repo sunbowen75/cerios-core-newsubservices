@@ -2,7 +2,7 @@
   <div class="SubVue3Demo">
     <layout v-if="!isQiankun && userStore.access_token" style="height: 96px; width: 100vw">
       <a-layout-header class="DemoAppHeader" :class="drawerStore.theme == 'light' ? 'lightColor' : 'darkColor'">
-        <div style="width: 100vw; display: flex; justify-content: space-between; z-index: 99; background-image: url('/src/assets/images/HeaderBG.png')">
+        <div class="HeaderContent">
           <div style="width: 220px; margin-left: 10px">
             <a-image :src="avatarImageURL" :preview="false" />
           </div>
@@ -479,6 +479,14 @@ const handleOk = () => {
     height: 96px;
     line-height: 96px;
 
+    .HeaderContent {
+      width: 100vw;
+      display: flex;
+      justify-content: space-between;
+      z-index: 99;
+      background-image: url('/src/assets/images/HeaderBG.png');
+    }
+
     .IconF {
       display: flex;
       margin-right: 20px;
@@ -498,7 +506,7 @@ const handleOk = () => {
         line-height: 96px;
         margin: 0 10px;
         cursor: pointer;
-        color: #FFF;
+        color: #fff;
         width: 130px;
       }
     }

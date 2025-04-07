@@ -84,7 +84,7 @@ export default defineConfig({
   build: {
     sourcemap: true, // 对于 Vite
     // 指定输出目录
-    outDir: `../../dist/subApp/XT0002`,
+    outDir: `dist`,
     target: 'esnext', // 修改打包目标环境
     // 自定义打包配置
     rollupOptions: {
