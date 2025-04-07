@@ -40,7 +40,7 @@ function extractData(item, result = {}) {
       // 如果存在嵌套的menuDtos，递归调用此函数
       if (menu.menuDtos && menu.menuDtos.length > 0) {
         menu.menuDtos.forEach((subMenu) => {
-          extractData({ sysInfoCode: subMenu.functionCode, subSysEnglishName: subMenu.englishName, menuDtos: subMenu.menuDtos }, result)
+          extractData({ sysCode: subMenu.functionCode, subSysEnglishName: subMenu.englishName, menuDtos: subMenu.menuDtos }, result)
         })
       }
     })
