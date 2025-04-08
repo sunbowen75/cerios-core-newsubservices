@@ -1,21 +1,41 @@
 <template>
   <div class="SurelyTableDemo">
-    <div style="height: 35px; line-height: 35px; margin: 0px 0px 10px 20px; padding-top: 5px">
-      <span>
-        姓名：
-        <a-input v-model:value="UserNameKey" placeholder="请输入姓名" style="width: 250px" allowClear />
-      </span>
-      <CustomButtonList
-        :ParamsRoleId="inputRoleId"
-        :ParamsFunctionName="inputFunctionName"
-        :BtnFunctionNameArray="['test1', 'test2']"
-        @buttonClick="handleButtonClick"
-      ></CustomButtonList>
-
-      <!-- <a-button style="margin-left: 20px" :icon="h(SearchOutlined)" @click="getTableData()">查询数据</a-button>
-    <a-button style="margin-left: 20px" :icon="h(PlusOutlined)" @click="openUserModal()" type="primary">添加用户</a-button> -->
+    <div style="display: flex; align-items: center; justify-content: space-between; height: 36px; line-height: 36px; margin-top: 17px">
+      <a-typography-paragraph style="overflow: auto; padding-left: 20px">
+        <blockquote style="color: black; border-inline-start: 5px solid rgb(37, 97, 239) !important">
+          <span style="font-weight: bold; color: #111111; font-size: 16px">纪检监督台账管理</span>
+        </blockquote>
+      </a-typography-paragraph>
+      <div style="padding-right: 20px">
+        <a-button shape="circle" :type="''" :icon="h(DownloadOutlined)" />
+        <a-button style="margin-left: 10px" shape="circle" :type="''" :icon="h(UploadOutlined)" />
+        <a-button style="margin-left: 10px" shape="circle" :icon="h(FilterOutlined)" :type="isExpand ? 'primary' : ''" @click="toggleAccordion" />
+        <a-button style="margin-left: 10px" shape="circle" :type="''" :icon="h(RedoOutlined)" />
+        <a-button style="margin-left: 20px" :icon="h(PlusOutlined)" @click="openUserModal()" type="primary">新建</a-button>
+      </div>
     </div>
-    <s-table :columns="columns" :scroll="{ y: `calc(100vh - 96px - 35px - 45px - 55px - 50px)` }" :pagination="false" rowKey="id" :data-source="dataSource">
+    <div>
+      <a-divider />
+    </div>
+    <div class="accordion" v-show="isExpand">
+      <div ref="accordionRef" class="accordion-content">
+        <span style="margin-left: 20px">
+          姓名：
+          <a-input v-model:value="UserNameKey" placeholder="请输入姓名" style="width: 250px" allowClear />
+        </span>
+        <CustomButtonList
+          :ParamsRoleId="inputRoleId"
+          :ParamsFunctionName="inputFunctionName"
+          :BtnFunctionNameArray="['test1', 'test2']"
+          @buttonClick="handleButtonClick"
+        ></CustomButtonList>
+
+        <a-button style="margin-left: 20px" :icon="h(SearchOutlined)" @click="getTableData()">查询数据</a-button>
+        <a-button style="margin-left: 20px" :icon="h(PlusOutlined)" @click="openUserModal()" type="primary">添加用户</a-button>
+      </div>
+    </div>
+
+    <s-table :columns="columns" :height="calcHeight" :pagination="false" rowKey="id" :data-source="dataSource">
       <template #bodyCell="{ text, column, record }">
         <template v-if="column.dataIndex === 'modifyTime' && text">
           {{ formatDateTime(text) }}
@@ -71,8 +91,9 @@
 <script setup>
 import CustomButtonList from '@/components/commonComponents/CustomButtonList.vue'
 import CustomButtonListTable from '@/components/commonComponents/CustomButtonListTable.vue'
-import { SearchOutlined, PlusOutlined, DeleteOutlined, EditOutlined, ExclamationCircleOutlined } from '@ant-design/icons-vue'
-import { ref, h, watchEffect, reactive, onMounted, createVNode } from 'vue'
+import { SearchOutlined, PlusOutlined, ExclamationCircleOutlined, DownloadOutlined, UploadOutlined, FilterOutlined, RedoOutlined } from '@ant-design/icons-vue'
+// import { DeleteOutlined, EditOutlined } from '@ant-design/icons-vue'
+import { ref, h, watchEffect, reactive, onMounted, createVNode, computed, nextTick } from 'vue'
 import { getUserInfo, useAddUserAsync, modifySysJob, deleteApi } from '@/api/demoApi/demo.js'
 import { formatDateTime } from '@/utils/dateUtils'
 import { message, Modal } from 'ant-design-vue'
@@ -121,6 +142,31 @@ async function getAllButton() {
       console.log('btns', allDyBtn.value)
     }
   })
+}
+
+//筛选按钮
+const panelHeight = ref(0)
+const calcHeight = computed(() => {
+  return `calc(100vh - 96px - 53px - 21px - ${panelHeight.value}px - 50px - 35px)`
+})
+// 监听窗口变化，动态调整面板高度
+const updatePanelHeight = async () => {
+  if (isExpand.value) {
+    panelHeight.value = 42
+  } else {
+    panelHeight.value = 0
+  }
+}
+
+const isExpand = ref(false)
+const accordionRef = ref(null)
+async function toggleAccordion() {
+  isExpand.value = !isExpand.value
+  if (accordionRef.value) {
+    accordionRef.value.classList.toggle('open')
+  }
+  await nextTick() // 确保 DOM 更新后获取新高度
+  updatePanelHeight()
 }
 
 const UserNameKey = ref('')
@@ -293,8 +339,49 @@ onMounted(() => {
 </script>
 <style lang="scss">
 .SurelyTableDemo {
+  background-color: #fff;
   height: 100%;
+  overflow: auto;
   position: relative;
+
+  .ant-typography {
+    margin-bottom: 0px;
+  }
+
+  .ant-divider-horizontal {
+    margin: 10px 0px;
+  }
+
+  .accordion {
+    overflow: hidden;
+
+    .accordion-content {
+      max-height: 50px;
+      overflow: hidden;
+      transition: max-height 0.3s ease-in-out, padding 0.1s ease-in-out;
+      background: #fff;
+      padding: 0 10px;
+      margin-bottom: 10px;
+
+      .area-span {
+        margin: 0px 5px;
+        padding: 5px 10px;
+        cursor: pointer;
+        border-radius: 5px;
+        transition: background 0.3s;
+      }
+
+      .area-span.active {
+        background: #007bff;
+        color: white;
+      }
+    }
+
+    /* 展开面板 */
+    .open {
+      max-height: 250px;
+    }
+  }
 
   .paginationStyle {
     height: 50px;
