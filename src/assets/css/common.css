@@ -19,3 +19,10 @@
   background-color: #dee7f5 !important;
   font-weight: bold !important;
 }
+
+.surely-table {
+  border-radius: 0px !important;
+}
+.surely-table * {
+  border-radius: 0 !important;
+}
