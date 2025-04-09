@@ -35,12 +35,12 @@
       <div ref="accordionRef" class="accordion-content">
         <span style="margin-left: 20px">
           姓名：
-          <a-input v-model:value="UserNameKey" placeholder="请输入姓名" style="width: 250px" allowClear />
+          <a-input v-model:value="UserNameKey" placeholder="请输入姓名" style="width: 250px; margin-right: 5px" allowClear />
         </span>
         <CustomButtonList
           :ParamsRoleId="inputRoleId"
           :ParamsFunctionName="inputFunctionName"
-          :BtnFunctionNameArray="['test1', 'test2']"
+          :BtnFunctionNameArray="['test2', 'resetDemo']"
           @buttonClick="handleButtonClick"
         ></CustomButtonList>
 
@@ -149,6 +149,9 @@ const handleButtonClick = (functionName) => {
   // 你可以在这里调用相应的方法
   if (functionName === 'getTableData()') {
     getTableData()
+  }
+  if (functionName === 'resetBtn') {
+    resetBtn()
   }
   if (functionName === 'openUserDrawer()') {
     openUserDrawer()
@@ -303,6 +306,10 @@ async function getTableData(showMes) {
       }
     }
   })
+}
+
+function resetBtn() {
+  UserNameKey.value = ''
 }
 
 function openUserDrawer() {
