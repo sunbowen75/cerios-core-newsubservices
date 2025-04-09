@@ -2,7 +2,7 @@
   <a-button
     v-for="(item, index) in btnList"
     :key="item.id"
-    :type="item.icon == 'SearchOutlined' || item.icon == 'PlusOutlined' || item.icon == 'SaveOutlined' ? 'primary' : 'default'"
+    :type="item.icon == 'SearchOutlined' || item.icon == 'DeleteOutlined' || item.icon == 'PlusOutlined' || item.icon == 'SaveOutlined' ? 'primary' : 'default'"
     :icon="getIconComponent(item.icon)"
     :danger="item.icon == 'DeleteOutlined'"
     @click="handleClick(item.buttonActionName)"
