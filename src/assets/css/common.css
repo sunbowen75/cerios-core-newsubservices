@@ -16,7 +16,8 @@
 }
 
 .surely-table-header-cell,
-.surely-table-header-scrollbar {
+.surely-table-header-scrollbar,
+.surely-table-cell-box {
   background-color: #dee7f5 !important;
   font-weight: bold !important;
 }
