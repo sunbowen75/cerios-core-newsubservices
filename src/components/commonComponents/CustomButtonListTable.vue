@@ -11,8 +11,7 @@
 </template>
 
 <script setup>
-import { ref, h, onMounted, watchEffect } from 'vue'
-import { getButtonList } from '../../api/commonFun'
+import { ref, h, watchEffect } from 'vue'
 import * as Icons from '@ant-design/icons-vue'
 import { useNavigationStore } from '../../store/navigation'
 import { qiankunWindow } from 'vite-plugin-qiankun/dist/helper.js'
@@ -32,13 +31,12 @@ if (!isQiankun) {
   })
 }
 const props = defineProps({
-  ObjItem: Object,   //传入的按钮权限对象
-  IsOnlyIcon: Boolean  //是否只显示图标
+  ObjItem: Object, //传入的按钮权限对象
+  IsOnlyIcon: Boolean //是否只显示图标
 })
 
 const getIconComponent = (iconName) => {
   return Icons[iconName] ? h(Icons[iconName]) : null
 }
-
 </script>
 <style lang="less"></style>

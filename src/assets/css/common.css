@@ -10,3 +10,11 @@
 .darkColorFont {
   color: #fff;
 }
+
+.ant-btn-primary{
+  background-color: #2461A6;
+}
+
+.surely-table-header-cell {
+  background-color: #dee7f5 !important;
+}

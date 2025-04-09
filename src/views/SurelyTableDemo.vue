@@ -3,17 +3,31 @@
     <div style="display: flex; align-items: center; justify-content: space-between; height: 36px; line-height: 36px; margin-top: 17px">
       <a-typography-paragraph style="overflow: auto; padding-left: 20px">
         <blockquote style="color: black; border-inline-start: 5px solid rgb(37, 97, 239) !important">
-          <span style="font-weight: bold; color: #111111; font-size: 16px">纪检监督台账管理</span>
+          <span style="font-weight: bold; color: #111111; font-size: 16px">{{ PageTitle }}</span>
         </blockquote>
       </a-typography-paragraph>
       <div style="padding-right: 20px">
-        <a-button shape="circle" :type="''" :icon="h(DownloadOutlined)" />
-        <a-button style="margin-left: 10px" shape="circle" :type="''" :icon="h(UploadOutlined)" />
-        <a-button style="margin-left: 10px" shape="circle" :icon="h(FilterOutlined)" :type="isExpand ? 'primary' : ''" @click="toggleAccordion" />
-        <a-button style="margin-left: 10px" shape="circle" :type="''" :icon="h(RedoOutlined)" />
-        <a-button style="margin-left: 20px" :icon="h(PlusOutlined)" @click="openUserModal()" type="primary">新建</a-button>
+        <CustomIconButtonList
+          :ParamsRoleId="inputRoleId"
+          :ParamsFunctionName="inputFunctionName"
+          :BtnFunctionNameArray="['ImportDemo', 'ExportDemo', 'FilterDemo']"
+          :isChecked="isExpand"
+          @buttonClick="handleButtonClick"
+        ></CustomIconButtonList>
+        <!-- <a-button style="margin: 0 5px" shape="circle" :type="''" :icon="h(DownloadOutlined)" />
+        <a-button style="margin: 0 5px" shape="circle" :type="''" :icon="h(UploadOutlined)" />
+        <a-button style="margin-left: 10px" shape="circle" :icon="h(FilterOutlined)" :type="isExpand ? 'primary' : ''" @click="toggleAccordion()" /> -->
+        <a-button style="margin: 0px 20px 0px 10px" shape="circle" :type="''" :icon="h(RedoOutlined)" />
+        <CustomButtonList
+          :ParamsRoleId="inputRoleId"
+          :ParamsFunctionName="inputFunctionName"
+          :BtnFunctionNameArray="['test1']"
+          @buttonClick="handleButtonClick"
+        ></CustomButtonList>
+        <!-- <a-button style="margin-left: 20px; background-color: #2461a6" :icon="h(PlusOutlined)" @click="openUserDrawer()" type="primary">新建</a-button> -->
       </div>
     </div>
+
     <div>
       <a-divider />
     </div>
@@ -30,12 +44,22 @@
           @buttonClick="handleButtonClick"
         ></CustomButtonList>
 
-        <a-button style="margin-left: 20px" :icon="h(SearchOutlined)" @click="getTableData()">查询数据</a-button>
-        <a-button style="margin-left: 20px" :icon="h(PlusOutlined)" @click="openUserModal()" type="primary">添加用户</a-button>
+        <!-- <a-button style="margin-left: 20px" :icon="h(SearchOutlined)" @click="getTableData()">查询数据</a-button>
+        <a-button style="margin-left: 20px" :icon="h(PlusOutlined)" @click="openUserDrawer()" type="primary">添加用户</a-button> -->
       </div>
     </div>
 
-    <s-table :columns="columns" :height="calcHeight" :pagination="false" rowKey="id" :data-source="dataSource">
+    <s-table
+      :columns="columns"
+      :height="calcHeight"
+      headerAlign="center"
+      align="center"
+      size="small"
+      stripe
+      :pagination="false"
+      rowKey="id"
+      :data-source="dataSource"
+    >
       <template #bodyCell="{ text, column, record }">
         <template v-if="column.dataIndex === 'modifyTime' && text">
           {{ formatDateTime(text) }}
@@ -44,23 +68,11 @@
           {{ formatDateTime(text) }}
         </template>
         <template v-if="column.key === 'operation'">
-          <a @click="Edit(record)" v-if="allDyBtn.find((item) => item.functionCode === 'test3')">
-            <CustomButtonListTable
-              :ObjItem="allDyBtn.find((item) => item.functionCode === 'test3')"
-              :IsOnlyIcon="true"
-              style="display: inline; margin-right: 10px"
-            ></CustomButtonListTable>
-          </a>
-          <a @click="Delete(record.id)" v-if="allDyBtn.find((item) => item.functionCode === 'test4')">
-            <CustomButtonListTable
-              :ObjItem="allDyBtn.find((item) => item.functionCode === 'test4')"
-              :IsOnlyIcon="true"
-              style="display: inline; margin-right: 10px"
-            ></CustomButtonListTable>
-          </a>
+          <a @click="Edit(record)" style="color: #2461a6; margin-right: 10px" v-if="allDyBtn.find((item) => item.functionCode === 'test3')">编辑</a>
+          <a @click="Delete(record.id)" style="color: #2461a6" v-if="allDyBtn.find((item) => item.functionCode === 'test4')">删除</a>
 
-          <!-- <a @click="Edit(record)" style="margin-right: 10px">编辑</a>
-        <a @click="Delete(record.id)">删除</a> -->
+          <!-- <a style="color: #2461a6; margin-right: 10px" @click="Edit(record)">编辑</a>
+          <a style="color: #2461a6" @click="Delete(record.id)">删除</a> -->
         </template>
       </template>
     </s-table>
@@ -70,14 +82,14 @@
         v-model:page-size="modalCurrentPageSize"
         :total="modalTotalCount"
         align="right"
-        :pageSizeOptions="['15', '30', '45', '60']"
+        :pageSizeOptions="['20', '30', '45', '60']"
         showSizeChanger
         :show-total="(total) => `共 ${modalTotalCount} 条`"
         @change="modalPageSizeChange"
       />
     </div>
-    <a-modal v-model:open="openModal" :title="ModalTitle" @ok="handleOk" ok-text="确认" cancel-text="取消" centered>
-      <a-form :model="formState" :label-col="labelCol" :wrapper-col="wrapperCol">
+    <a-drawer v-model:open="openDrawer" :body-style="{ padding: '20px 50px' }" :footer-style="{ textAlign: 'right' }" :title="drawerTitle" placement="right">
+      <a-form :model="formState">
         <a-form-item label="姓名">
           <a-input v-model:value="formState.name" />
         </a-form-item>
@@ -85,34 +97,48 @@
           <a-input v-model:value="formState.address" />
         </a-form-item>
       </a-form>
-    </a-modal>
+      <template #footer>
+        <a-button style="width: 100px; margin-right: 10px" @click="onClose">
+          <template #icon> <CloseOutlined /> </template>取 消</a-button
+        >
+        <a-button type="primary" @click="handleOk()">
+          <template #icon> <CheckOutlined /> </template> 确 认</a-button
+        >
+      </template>
+    </a-drawer>
   </div>
 </template>
 <script setup>
 import CustomButtonList from '@/components/commonComponents/CustomButtonList.vue'
-import CustomButtonListTable from '@/components/commonComponents/CustomButtonListTable.vue'
-import { SearchOutlined, PlusOutlined, ExclamationCircleOutlined, DownloadOutlined, UploadOutlined, FilterOutlined, RedoOutlined } from '@ant-design/icons-vue'
-// import { DeleteOutlined, EditOutlined } from '@ant-design/icons-vue'
+import CustomIconButtonList from '@/components/commonComponents/CustomIconButtonList.vue'
+import { ExclamationCircleOutlined, RedoOutlined, CloseOutlined, CheckOutlined } from '@ant-design/icons-vue'
+import { SearchOutlined, PlusOutlined, DownloadOutlined, UploadOutlined, FilterOutlined } from '@ant-design/icons-vue'
 import { ref, h, watchEffect, reactive, onMounted, createVNode, computed, nextTick } from 'vue'
 import { getUserInfo, useAddUserAsync, modifySysJob, deleteApi } from '@/api/demoApi/demo.js'
 import { formatDateTime } from '@/utils/dateUtils'
 import { message, Modal } from 'ant-design-vue'
-import { useUserStore } from '@/store/user'
+import { useUserStore, useDrawerStore, useNavigationStore } from '@/store/index'
 import { useGlobalState } from '@/shared/useGlobalState'
 import { getButtonList } from '@/api/commonFun'
 import { qiankunWindow } from 'vite-plugin-qiankun/dist/helper'
 const { globalStore } = useGlobalState()
 var userStore = ref({})
+var drawerStore = ref({})
+var navigationStore = ref({})
 
 /* 根据权限动态加载按钮 */
 var inputRoleId = []
 if (!qiankunWindow.__POWERED_BY_QIANKUN__) {
   userStore = useUserStore()
+  drawerStore = useDrawerStore()
+  navigationStore = useNavigationStore()
   inputRoleId = userStore.userRoles
 } else {
   watchEffect(() => {
     if (globalStore.value) {
       userStore.value = globalStore.value.userStore
+      drawerStore.value = globalStore.value.drawerStore
+      navigationStore.value = globalStore.value.navigationStore
       inputRoleId = userStore.value.userRoles
     }
   })
@@ -124,8 +150,17 @@ const handleButtonClick = (functionName) => {
   if (functionName === 'getTableData()') {
     getTableData()
   }
-  if (functionName === 'openUserModal()') {
-    openUserModal()
+  if (functionName === 'openUserDrawer()') {
+    openUserDrawer()
+  }
+  if (functionName === 'toggleAccordion()') {
+    toggleAccordion()
+  }
+  if (functionName === 'ImportDemoFun') {
+    message.success('成功调用导入接口')
+  }
+  if (functionName === 'ExportDemoFun') {
+    message.success('成功调用导出接口')
   }
 }
 //获取页面动态按钮列表（处理table列表内按钮，降低查询频次）
@@ -134,16 +169,26 @@ async function getAllButton() {
   const obj = {
     menuCode: 'XT0002SurelyTableDemo',
     roleids: inputRoleId,
-    btnCodes: []
+    btnCodes: ['test3', 'test4']
   }
   await getButtonList(obj).then((res) => {
     if (res.code == 200 && res.success) {
       allDyBtn.value = res.data.buttonDtos
-      console.log('btns', allDyBtn.value)
     }
   })
 }
 
+/* 计算页头标题 */
+const PageTitle = computed(() => {
+  if (userStore.access_token == '') {
+    return
+  }
+  if (qiankunWindow.__POWERED_BY_QIANKUN__) {
+    return navigationStore.value.tabs.find((a) => a.key == drawerStore.value.selected[0]).title
+  } else {
+    return navigationStore.tabs.find((a) => a.key == drawerStore.selected[0]).title
+  }
+})
 //筛选按钮
 const panelHeight = ref(0)
 const calcHeight = computed(() => {
@@ -171,7 +216,7 @@ async function toggleAccordion() {
 
 const UserNameKey = ref('')
 var modalCurrentPage = ref(1)
-var modalCurrentPageSize = ref(15)
+var modalCurrentPageSize = ref(20)
 var modalTotalCount = ref(0)
 const dataSource = ref([])
 
@@ -179,38 +224,45 @@ const columns = [
   {
     title: '姓名',
     dataIndex: 'name',
-    key: 'name'
+    key: 'name',
+    align: 'center'
   },
   {
     title: '住址',
     dataIndex: 'address',
-    key: 'address'
+    key: 'address',
+    align: 'center'
   },
   {
     title: '创建人',
     dataIndex: 'createName',
-    key: 'createName'
+    key: 'createName',
+    align: 'center'
   },
   {
     title: '创建时间',
     dataIndex: 'createTime',
-    key: 'createTime'
+    key: 'createTime',
+    align: 'center'
   },
   {
     title: '修改人员',
     dataIndex: 'modifyName',
-    key: 'modifyName'
+    key: 'modifyName',
+    align: 'center'
   },
   {
     title: '修改时间',
     dataIndex: 'modifyTime',
-    key: 'modifyTime'
+    key: 'modifyTime',
+    align: 'center'
   },
   {
     title: '操作',
     key: 'operation',
     fixed: 'right',
-    width: 150
+    width: 150,
+    align: 'center'
   }
 ]
 
@@ -220,14 +272,14 @@ function modalPageSizeChange(page, pageSize) {
   getTableData()
 }
 
-const ModalTitle = ref('')
-const openModal = ref(false)
+const drawerTitle = ref('')
+const openDrawer = ref(false)
 function Edit(row) {
   formState.name = row.name
   formState.address = row.address
   formState.id = row.id
-  openModal.value = true
-  ModalTitle.value = '编辑用户'
+  openDrawer.value = true
+  drawerTitle.value = '编辑用户'
 }
 
 /* Form表单 */
@@ -235,16 +287,8 @@ const formState = reactive({
   name: '',
   address: ''
 })
-const labelCol = {
-  style: {
-    width: '120px'
-  }
-}
-const wrapperCol = {
-  span: 14
-}
 
-async function getTableData() {
+async function getTableData(showMes) {
   var obj = {
     name: UserNameKey.value,
     pageIndex: modalCurrentPage.value,
@@ -254,17 +298,19 @@ async function getTableData() {
     if (res.code == 200 && res.success) {
       dataSource.value = res.data
       modalTotalCount.value = res.total
-      message.success(res.message)
+      if (!!showMes) {
+        message.success(res.message)
+      }
     }
   })
 }
 
-function openUserModal() {
+function openUserDrawer() {
   formState.id = ''
   formState.name = ''
   formState.address = ''
-  openModal.value = true
-  ModalTitle.value = '添加用户'
+  openDrawer.value = true
+  drawerTitle.value = '添加用户'
 }
 
 function handleOk() {
@@ -275,16 +321,23 @@ function handleOk() {
   }
 }
 
+function onClose() {
+  formState.id = ''
+  formState.name = ''
+  formState.address = ''
+  openDrawer.value = false
+}
+
 async function AddUser() {
   await useAddUserAsync(formState).then((res) => {
     if (res.code == 200 && res.success) {
       message.success('用户添加成功!')
-      openModal.value = false
+      openDrawer.value = false
       formState.value = reactive({
         name: '',
         address: ''
       })
-      getTableData()
+      getTableData(false)
     }
   })
 }
@@ -292,12 +345,12 @@ async function ModifyUser() {
   await modifySysJob(formState).then((res) => {
     if (res.code == 200 && res.success) {
       message.success('用户信息已更新!')
-      openModal.value = false
+      openDrawer.value = false
       formState.value = reactive({
         name: '',
         address: ''
       })
-      getTableData()
+      getTableData(false)
     }
   })
 }
@@ -327,7 +380,7 @@ async function DelUser(resolve, reject, id) {
     resolve()
     if (res.code === 200 && res.success) {
       message.success(res.message)
-      getTableData()
+      getTableData(false)
     }
   })
 }
