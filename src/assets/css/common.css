@@ -26,3 +26,7 @@
 .surely-table * {
   border-radius: 0 !important;
 }
+
+.surely-table.surely-table-stripe .surely-table-body .surely-table-row-odd:not(.surely-table-row-selected) {
+  background: #f1f4f9 !important;
+}
