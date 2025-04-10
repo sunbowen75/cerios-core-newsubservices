@@ -58,6 +58,7 @@
       stripe
       :pagination="false"
       rowKey="id"
+      :scroll="{ x: 2000 }"
       :data-source="dataSource"
     >
       <template #bodyCell="{ text, column, record }">
