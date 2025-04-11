@@ -22,11 +22,23 @@
   font-weight: bold !important;
 }
 
-.surely-table {
+.surely-table-header {
   border-radius: 0px !important;
 }
-.surely-table * {
-  border-radius: 0 !important;
+
+/* 普通行悬停背景色 */
+.surely-table-row-hover {
+  background-color: rgba(230, 230, 230, 0.9) !important;
+}
+
+/* 选中行背景色 */
+.surely-table-row.surely-table-row-selected {
+  background-color: #cde6f9 !important;
+}
+
+/* 选中行悬停背景色 */
+.surely-table-row.surely-table-row-selected.surely-table-row-hover {
+  background-color: #b3cee7 !important;
 }
 
 .surely-table.surely-table-stripe .surely-table-body .surely-table-row-odd:not(.surely-table-row-selected) {

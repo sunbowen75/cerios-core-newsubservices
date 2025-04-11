@@ -59,6 +59,7 @@
       :pagination="false"
       rowKey="id"
       :scroll="{ x: 2000 }"
+      :row-selection="rowSelection"
       :data-source="dataSource"
     >
       <template #bodyCell="{ text, column, record }">
@@ -269,6 +270,16 @@ const columns = [
     align: 'center'
   }
 ]
+
+const rowSelection = {
+  onChange: (selectedRowKeys, selectedRows) => {
+    console.log(`selectedRowKeys: ${selectedRowKeys}`, 'selectedRows: ', selectedRows)
+  },
+  getCheckboxProps: (record) => ({
+    disabled: record.name === 'Disabled User', // Column configuration not to be checked
+    name: record.name
+  })
+}
 
 function modalPageSizeChange(page, pageSize) {
   modalCurrentPage.value = page
