@@ -1,10 +1,13 @@
 import { createAxios } from './axios'
 
 const usls = {
-  //IdentityServer: 'http://172.20.10.7:7006',
   IdentityServer: 'http://192.168.57.139:7006',
   Business: 'http://192.168.57.139:5001',
   demoapi: 'http://192.168.57.139:8089',
+
+  // IdentityServer: 'http://192.168.61.14:7006',
+  // Business: 'http://192.168.61.14:5001',
+  // demoapi: 'http://192.168.61.14:8089',
 }
 
 const idsUrl = usls.IdentityServer

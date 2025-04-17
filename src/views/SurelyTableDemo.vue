@@ -86,7 +86,7 @@
         align="right"
         :pageSizeOptions="['20', '30', '45', '60']"
         showSizeChanger
-        :show-total="(total) => `共 ${modalTotalCount} 条`"
+        :show-total="(total) => `${$t('message.drawer.TotalOf')} ${total} ${$t('message.drawer.Items')}`"
         @change="modalPageSizeChange"
       />
     </div>
@@ -123,6 +123,7 @@ import { useUserStore, useDrawerStore, useNavigationStore } from '@/store/index'
 import { useGlobalState } from '@/shared/useGlobalState'
 import { getButtonList } from '@/api/commonFun'
 import { qiankunWindow } from 'vite-plugin-qiankun/dist/helper'
+import { useI18n } from 'vue-i18n'
 const { globalStore } = useGlobalState()
 var userStore = ref({})
 var drawerStore = ref({})
@@ -184,14 +185,15 @@ async function getAllButton() {
 }
 
 /* 计算页头标题 */
+const i18n = useI18n()
 const PageTitle = computed(() => {
   if (userStore.access_token == '') {
     return
   }
   if (qiankunWindow.__POWERED_BY_QIANKUN__) {
-    return navigationStore.value.tabs.find((a) => a.key == drawerStore.value.selected[0]).title
+    return i18n.t(navigationStore.value.tabs.find((a) => a.key == drawerStore.value.selected[0]).i18nKey)
   } else {
-    return navigationStore.tabs.find((a) => a.key == drawerStore.selected[0]).title
+    return i18n.t(navigationStore.tabs.find((a) => a.key == drawerStore.selected[0]).i18nKey)
   }
 })
 //筛选按钮
@@ -351,7 +353,7 @@ async function AddUser() {
   await useAddUserAsync(formState).then((res) => {
     if (res.code == 200 && res.success) {
       message.success('用户添加成功!')
-      openDrawer.value = false
+      // openDrawer.value = false
       formState.value = reactive({
         name: '',
         address: ''

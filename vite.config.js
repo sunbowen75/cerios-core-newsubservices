@@ -80,6 +80,7 @@ export default defineConfig({
     }
   },
   base: process.env.NODE_ENV === 'development' ? '/' : '/subApp/XT0002',
+  // base: process.env.NODE_ENV === 'development' ? '/' : '/mnt/data/qiankun/subapp/XT0002',
   //base: '/subApp/XT0002',
   build: {
     sourcemap: true, // 对于 Vite
