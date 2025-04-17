@@ -4,7 +4,8 @@ const usls = {
   //IdentityServer: 'http://172.20.10.7:7006',
   IdentityServer: 'http://192.168.57.139:7006',
   Business: 'http://192.168.57.139:5001',
-  demoapi: 'http://192.168.57.139:8089',
+  // demoapi: 'http://192.168.57.139:8089',
+  demoapi: 'http://localhost:5235',
 }
 
 const idsUrl = usls.IdentityServer

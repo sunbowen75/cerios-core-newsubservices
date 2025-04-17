@@ -1,29 +1,22 @@
 <template>
   <div class="SurelyTableDemo">
-    <div style="display: flex; align-items: center; justify-content: space-between; height: 36px; line-height: 36px; margin-top: 17px">
+    <div
+      style="display: flex; align-items: center; justify-content: space-between; height: 36px; line-height: 36px; margin-top: 17px">
       <a-typography-paragraph style="overflow: auto; padding-left: 20px">
         <blockquote style="color: black; border-inline-start: 5px solid rgb(37, 97, 239) !important">
           <span style="font-weight: bold; color: #111111; font-size: 16px">{{ PageTitle }}</span>
         </blockquote>
       </a-typography-paragraph>
       <div style="padding-right: 20px">
-        <CustomIconButtonList
-          :ParamsRoleId="inputRoleId"
-          :ParamsFunctionName="inputFunctionName"
-          :BtnFunctionNameArray="['ImportDemo', 'ExportDemo', 'FilterDemo']"
-          :isChecked="isExpand"
-          @buttonClick="handleButtonClick"
-        ></CustomIconButtonList>
+        <CustomIconButtonList :ParamsRoleId="inputRoleId" :ParamsFunctionName="inputFunctionName"
+          :BtnFunctionNameArray="['ImportDemo', 'ExportDemo', 'FilterDemo']" :isChecked="isExpand"
+          @buttonClick="handleButtonClick"></CustomIconButtonList>
         <!-- <a-button style="margin: 0 5px" shape="circle" :type="''" :icon="h(DownloadOutlined)" />
         <a-button style="margin: 0 5px" shape="circle" :type="''" :icon="h(UploadOutlined)" />
         <a-button style="margin-left: 10px" shape="circle" :icon="h(FilterOutlined)" :type="isExpand ? 'primary' : ''" @click="toggleAccordion()" /> -->
         <a-button style="margin: 0px 20px 0px 10px" shape="circle" :type="''" :icon="h(RedoOutlined)" />
-        <CustomButtonList
-          :ParamsRoleId="inputRoleId"
-          :ParamsFunctionName="inputFunctionName"
-          :BtnFunctionNameArray="['test1']"
-          @buttonClick="handleButtonClick"
-        ></CustomButtonList>
+        <CustomButtonList :ParamsRoleId="inputRoleId" :ParamsFunctionName="inputFunctionName"
+          :BtnFunctionNameArray="['test1']" @buttonClick="handleButtonClick"></CustomButtonList>
         <!-- <a-button style="margin-left: 20px; background-color: #2461a6" :icon="h(PlusOutlined)" @click="openUserDrawer()" type="primary">新建</a-button> -->
       </div>
     </div>
@@ -37,29 +30,16 @@
           姓名：
           <a-input v-model:value="UserNameKey" placeholder="请输入姓名" style="width: 250px; margin-right: 5px" allowClear />
         </span>
-        <CustomButtonList
-          :ParamsRoleId="inputRoleId"
-          :ParamsFunctionName="inputFunctionName"
-          :BtnFunctionNameArray="['test2', 'resetDemo']"
-          @buttonClick="handleButtonClick"
-        ></CustomButtonList>
+        <CustomButtonList :ParamsRoleId="inputRoleId" :ParamsFunctionName="inputFunctionName"
+          :BtnFunctionNameArray="['test2', 'resetDemo']" @buttonClick="handleButtonClick"></CustomButtonList>
 
         <!-- <a-button style="margin-left: 20px" :icon="h(SearchOutlined)" @click="getTableData()">查询数据</a-button>
         <a-button style="margin-left: 20px" :icon="h(PlusOutlined)" @click="openUserDrawer()" type="primary">添加用户</a-button> -->
       </div>
     </div>
 
-    <s-table
-      :columns="columns"
-      :height="calcHeight"
-      headerAlign="center"
-      align="center"
-      size="small"
-      stripe
-      :pagination="false"
-      rowKey="id"
-      :data-source="dataSource"
-    >
+    <s-table :columns="columns" :height="calcHeight" headerAlign="center" align="center" size="small" stripe
+      :pagination="false" rowKey="id" :data-source="dataSource">
       <template #bodyCell="{ text, column, record }">
         <template v-if="column.dataIndex === 'modifyTime' && text">
           {{ formatDateTime(text) }}
@@ -68,8 +48,10 @@
           {{ formatDateTime(text) }}
         </template>
         <template v-if="column.key === 'operation'">
-          <a @click="Edit(record)" style="color: #2461a6; margin-right: 10px" v-if="allDyBtn.find((item) => item.functionCode === 'test3')">编辑</a>
-          <a @click="Delete(record.id)" style="color: #2461a6" v-if="allDyBtn.find((item) => item.functionCode === 'test4')">删除</a>
+          <a @click="Edit(record)" style="color: #2461a6; margin-right: 10px"
+            v-if="allDyBtn.find((item) => item.functionCode === 'test3')">编辑</a>
+          <a @click="Delete(record.id)" style="color: #2461a6"
+            v-if="allDyBtn.find((item) => item.functionCode === 'test4')">删除</a>
 
           <!-- <a style="color: #2461a6; margin-right: 10px" @click="Edit(record)">编辑</a>
           <a style="color: #2461a6" @click="Delete(record.id)">删除</a> -->
@@ -77,18 +59,12 @@
       </template>
     </s-table>
     <div class="paginationStyle" style="margin-top: 10px">
-      <a-pagination
-        v-model:current="modalCurrentPage"
-        v-model:page-size="modalCurrentPageSize"
-        :total="modalTotalCount"
-        align="right"
-        :pageSizeOptions="['20', '30', '45', '60']"
-        showSizeChanger
-        :show-total="(total) => `共 ${modalTotalCount} 条`"
-        @change="modalPageSizeChange"
-      />
+      <a-pagination v-model:current="modalCurrentPage" v-model:page-size="modalCurrentPageSize" :total="modalTotalCount"
+        align="right" :pageSizeOptions="['20', '30', '45', '60']" showSizeChanger
+        :show-total="(total) => `共 ${modalTotalCount} 条`" @change="modalPageSizeChange" />
     </div>
-    <a-drawer v-model:open="openDrawer" :body-style="{ padding: '20px 50px' }" :footer-style="{ textAlign: 'right' }" :title="drawerTitle" placement="right">
+    <a-drawer v-model:open="openDrawer" :body-style="{ padding: '20px 50px' }" :footer-style="{ textAlign: 'right' }"
+      :title="drawerTitle" placement="right">
       <a-form :model="formState">
         <a-form-item label="姓名">
           <a-input v-model:value="formState.name" />
@@ -99,11 +75,13 @@
       </a-form>
       <template #footer>
         <a-button style="width: 100px; margin-right: 10px" @click="onClose">
-          <template #icon> <CloseOutlined /> </template>取 消</a-button
-        >
+          <template #icon>
+            <CloseOutlined />
+          </template>取 消</a-button>
         <a-button type="primary" @click="handleOk()">
-          <template #icon> <CheckOutlined /> </template> 确 认</a-button
-        >
+          <template #icon>
+            <CheckOutlined />
+          </template> 确 认</a-button>
       </template>
     </a-drawer>
   </div>
