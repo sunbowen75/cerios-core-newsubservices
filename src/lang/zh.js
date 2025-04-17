@@ -1,11 +1,16 @@
 import { useGetPermissionAsync } from '../api/permission'
 
+
 const zh = {
   message: {
     /* 路由相关 */
     route: {
       homePage: '首页',
-      ComprehensiveHomePage: '综合首页'
+      ComprehensiveHomePage: '综合首页',
+      RecentlyUsed: '最近使用',
+      MyCollection: '我的收藏',
+      MenuList: '菜单列表',
+      Guidebook: '指导手册'
     },
     /* 各个弹窗标题相关 */
     modelTitle: {
@@ -24,7 +29,10 @@ const zh = {
     drawer: {
       SaveAndClose: '保存并关闭',
       Save: '保存',
-      Cancel: '取消'
+      Cancel: '取消',
+      ChangePassword: '修改密码',
+      TotalOf: '共',
+      Items: '条'
     }
   }
 }

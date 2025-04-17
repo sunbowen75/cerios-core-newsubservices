@@ -22,13 +22,63 @@
   font-weight: bold !important;
 }
 
-.surely-table {
+.surely-table-header {
   border-radius: 0px !important;
 }
-.surely-table * {
-  border-radius: 0 !important;
+
+/* 普通行悬停背景色 */
+.surely-table-row-hover {
+  background-color: rgba(230, 230, 230, 0.9) !important;
+}
+
+/* 选中行背景色 */
+.surely-table-row.surely-table-row-selected {
+  background-color: #cde6f9 !important;
+}
+
+/* 选中行悬停背景色 */
+.surely-table-row.surely-table-row-selected.surely-table-row-hover {
+  background-color: #b3cee7 !important;
 }
 
 .surely-table.surely-table-stripe .surely-table-body .surely-table-row-odd:not(.surely-table-row-selected) {
   background: #f1f4f9 !important;
+}
+
+
+/* 页码样式 */
+/* 所有页码项（包括上一页/下一页） */
+.ant-pagination-prev,
+.ant-pagination-item,
+.ant-pagination-next,
+.ant-select-selector {
+	border: 1px solid rgba(0, 91, 172, 0.55) !important;
+	background: white !important;
+	border-radius: 4px !important;
+}
+
+/* 当前选中页 */
+.ant-pagination-item-active {
+	background: #005bac !important;
+	border-color: #005bac !important;
+}
+
+/* 当前选中页的文字颜色 */
+.ant-pagination-item-active a {
+	color: white !important;
+}
+
+/* 悬浮效果 */
+.ant-pagination-prev:hover,
+.ant-pagination-next:hover,
+.ant-pagination-item:hover,
+.ant-select-selector:hover {
+	border-color: #005bac !important;
+}
+
+/* 上一页/下一页按钮居中 */
+.ant-pagination-item-link .anticon,
+.ant-pagination-next .anticon {
+	position: relative;
+	top: -2px;
 }

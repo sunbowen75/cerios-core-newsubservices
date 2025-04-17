@@ -39,7 +39,7 @@
     </div>
 
     <s-table :columns="columns" :height="calcHeight" headerAlign="center" align="center" size="small" stripe
-      :pagination="false" rowKey="id" :data-source="dataSource">
+      :pagination="false" rowKey="id" :scroll="{ x: 2000 }" :row-selection="rowSelection" :data-source="dataSource">
       <template #bodyCell="{ text, column, record }">
         <template v-if="column.dataIndex === 'modifyTime' && text">
           {{ formatDateTime(text) }}
@@ -61,7 +61,8 @@
     <div class="paginationStyle" style="margin-top: 10px">
       <a-pagination v-model:current="modalCurrentPage" v-model:page-size="modalCurrentPageSize" :total="modalTotalCount"
         align="right" :pageSizeOptions="['20', '30', '45', '60']" showSizeChanger
-        :show-total="(total) => `共 ${modalTotalCount} 条`" @change="modalPageSizeChange" />
+        :show-total="(total) => `${$t('message.drawer.TotalOf')} ${total} ${$t('message.drawer.Items')}`"
+        @change="modalPageSizeChange" />
     </div>
     <a-drawer v-model:open="openDrawer" :body-style="{ padding: '20px 50px' }" :footer-style="{ textAlign: 'right' }"
       :title="drawerTitle" placement="right">
@@ -99,6 +100,7 @@ import { useUserStore, useDrawerStore, useNavigationStore } from '@/store/index'
 import { useGlobalState } from '@/shared/useGlobalState'
 import { getButtonList } from '@/api/commonFun'
 import { qiankunWindow } from 'vite-plugin-qiankun/dist/helper'
+import { useI18n } from 'vue-i18n'
 const { globalStore } = useGlobalState()
 var userStore = ref({})
 var drawerStore = ref({})
@@ -160,14 +162,15 @@ async function getAllButton() {
 }
 
 /* 计算页头标题 */
+const i18n = useI18n()
 const PageTitle = computed(() => {
   if (userStore.access_token == '') {
     return
   }
   if (qiankunWindow.__POWERED_BY_QIANKUN__) {
-    return navigationStore.value.tabs.find((a) => a.key == drawerStore.value.selected[0]).title
+    return i18n.t(navigationStore.value.tabs.find((a) => a.key == drawerStore.value.selected[0]).i18nKey)
   } else {
-    return navigationStore.tabs.find((a) => a.key == drawerStore.selected[0]).title
+    return i18n.t(navigationStore.tabs.find((a) => a.key == drawerStore.selected[0]).i18nKey)
   }
 })
 //筛选按钮
@@ -247,6 +250,16 @@ const columns = [
   }
 ]
 
+const rowSelection = {
+  onChange: (selectedRowKeys, selectedRows) => {
+    console.log(`selectedRowKeys: ${selectedRowKeys}`, 'selectedRows: ', selectedRows)
+  },
+  getCheckboxProps: (record) => ({
+    disabled: record.name === 'Disabled User', // Column configuration not to be checked
+    name: record.name
+  })
+}
+
 function modalPageSizeChange(page, pageSize) {
   modalCurrentPage.value = page
   modalCurrentPageSize.value = pageSize
@@ -317,7 +330,7 @@ async function AddUser() {
   await useAddUserAsync(formState).then((res) => {
     if (res.code == 200 && res.success) {
       message.success('用户添加成功!')
-      openDrawer.value = false
+      // openDrawer.value = false
       formState.value = reactive({
         name: '',
         address: ''
