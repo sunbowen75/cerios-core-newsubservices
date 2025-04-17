@@ -81,6 +81,7 @@ import avatarImageB from '@/assets/images/NewLogoW.png'
 import { Layout } from 'ant-design-vue'
 import zhCN from 'ant-design-vue/es/locale/zh_CN'
 import 'dayjs/locale/zh-cn'
+import { message } from 'ant-design-vue'
 
 const i18n = useI18n()
 var isQiankun = qiankunWindow.__POWERED_BY_QIANKUN__
@@ -132,7 +133,16 @@ const includedComponents = computed(() => {
 })
 
 const menuClick = (val) => {
-  router.push({ path: val.item.path })
+  if (isQiankun) {
+    if (
+      navigationStore.value.tabs.length < 9 ||
+      navigationStore.value.tabs.some((element) => {
+        return element.key === val.key
+      })
+    ) {
+      router.push({ path: val.item.path })
+    }
+  }
 }
 
 const menuSelect = (val) => {
@@ -142,6 +152,10 @@ const menuSelect = (val) => {
         return element.key === val.key
       })
     ) {
+      if (navigationStore.value.tabs.length >= 9) {
+        message.warn('最多打开10个选项卡，请关闭一些后重试')
+        return
+      }
       navigationStore.value.addTabs({
         key: val.key,
         title: val.item.title,
