@@ -142,6 +142,8 @@ const menuClick = (val) => {
     ) {
       router.push({ path: val.item.path })
     }
+  }else{
+    router.push({ path: val.item.path })
   }
 }
 
