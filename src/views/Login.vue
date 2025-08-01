@@ -3,35 +3,17 @@
     <div class="logo"></div>
     <div class="logincontrol">
       <div class="title">CeriOS-子应用登录</div>
-      <a-form
-        class="from"
-        :model="formState"
-        name="basic"
-        :label-col="{ span: 5 }"
-        :wrapper-col="{ span: 16 }"
-        autocomplete="off"
-        @finish="onFinish"
-        @finishFailed="onFinishFailed"
-      >
-        <a-form-item
-          label="账号"
-          name="username"
-          :rules="[{ required: true, message: '请输入账号!' }]"
-        >
+      <a-form class="from" :model="formState" name="basic" :label-col="{ span: 5 }" :wrapper-col="{ span: 16 }"
+        autocomplete="off" @finish="onFinish" @finishFailed="onFinishFailed">
+        <a-form-item label="账号" name="username" :rules="[{ required: true, message: '请输入账号!' }]">
           <a-input v-model:value="formState.username" />
         </a-form-item>
-        <a-form-item
-          label="密码"
-          name="password"
-          :rules="[{ required: true, message: '请输入密码!' }]"
-        >
+        <a-form-item label="密码" name="password" :rules="[{ required: true, message: '请输入密码!' }]">
           <a-input-password v-model:value="formState.password" />
         </a-form-item>
 
         <a-form-item :wrapper-col="{ offset: 6, span: 16 }">
-          <a-button class="loginbtn" type="primary" html-type="submit"
-            >登录</a-button
-          >
+          <a-button class="loginbtn" type="primary" html-type="submit">登录</a-button>
         </a-form-item>
       </a-form>
     </div>
@@ -88,16 +70,9 @@ const fetchData = async (loginname) => {
     if (typeof statement.role === 'string') {
       statement.role = [statement.role]
     }
-
-    //获取动态路由
-    await routeStore.loadRoutes(statement.role)
-    // 动态添加路由
-    routeStore.routes.forEach((route) => {
-      router.addRoute(route)
-    })
-
     //存储token
     userStore.setUserMessage(
+      statement.ptid,
       loginname,
       tokenData.data.access_token,
       tokenData.data.refresh_token,
@@ -105,6 +80,13 @@ const fetchData = async (loginname) => {
       statement.exp, //秒级
       statement.role
     )
+
+    //获取动态路由
+    await routeStore.loadRoutes(statement.role)
+    // 动态添加路由
+    routeStore.routes.forEach((route) => {
+      router.addRoute(route)
+    })
 
     message.success('登录成功!')
     navigationStore.removeAllTab()
@@ -124,7 +106,7 @@ const fetchData = async (loginname) => {
       message.error('该系统菜单数量为0,请配置好后重试')
     }
     drawerStore.changeSelected([`${import.meta.env.VITE_HOMEPAGEPATH}`])
-    // router.push({ path: '/XT0002' })
+    // router.push({ path: '/fileinfo' })
   } else {
     message.error(tokenData.message)
   }
@@ -165,7 +147,7 @@ const onFinishFailed = (errorInfo) => {
   width: 350px;
   height: 160px;
   background-color: rgba(103, 152, 90, 0);
-  background-image: url('@/assets/images/logoA.png');
+  background-image: url('@/assets/images/login_bg.png');
   /* background-image: url('@/assets/images/blacklogo.png'); */
   background-repeat: no-repeat;
   background-position: 47px 24px;

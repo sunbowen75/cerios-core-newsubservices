@@ -1,4 +1,4 @@
-import { demoInstance } from '@/utils/request'
+import { demoInstance, businessInstance } from '@/utils/request'
 
 //查询
 export const useGetSysFileInfoAsync = (obj) => {
@@ -45,6 +45,13 @@ export const useDeleteFileMenuById = (id) => {
 export const usedownload = (filePath) => {
     return demoInstance.get(`/api/SysFileInfo/download`, {
         params: { filePath: filePath },
+        responseType: 'blob'
+    })
+}
+
+export const useDownloadMinio = (bucketName, objectName) => {
+    return demoInstance.get(`/api/SysFileInfo/downloadminio`, {
+        params: { bucketName, objectName },
         responseType: 'blob'
     })
 }
@@ -97,4 +104,38 @@ export const useUploadChunk = (formData) => {
 // 合并分块接口
 export const useCompleteUpload = (payload) => {
     return demoInstance.post('/api/SysFileInfo/CompleteUpload', payload)
+}
+
+
+//查询权限
+export const useGetSysFilePermissionAsync = (obj) => {
+    return demoInstance.get('api/SysFilePermission/GetSysFilePermissionAsync', {
+        params: obj
+    })
+}
+
+//根据userid查询用户职位和组织
+export const useGetUserMessageForFile = (obj) => {
+    return businessInstance.get('api/User/GetUserMessageForFile', {
+        params: obj
+    })
+}
+
+// ★ 上传者写权限
+export const useAddSelfPermissionAsync = (obj) => {
+    // obj = { fileId, userId, userName }
+    return demoInstance.post('/api/SysFilePermission/AddSelfPermission', obj)
+}
+// 预览
+export const usePreviewMinio = (bucketName, objectName) => {
+    try {
+        return demoInstance.get('/api/MinioTest/Preview', {
+            params: { bucket: bucketName, objectName }
+        })
+    }
+    catch (err) {
+        console.error('获取预览链接失败', err)
+        message.error('获取预览链接失败')
+    }
+
 }

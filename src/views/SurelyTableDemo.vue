@@ -123,7 +123,7 @@ if (!qiankunWindow.__POWERED_BY_QIANKUN__) {
     }
   })
 }
-const inputFunctionName = ref('XT0002SurelyTableDemo')
+const inputFunctionName = ref('fileinfoSurelyTableDemo')
 const handleButtonClick = (functionName) => {
   // 在这里处理按钮点击事件
   // 你可以在这里调用相应的方法
@@ -150,7 +150,7 @@ const handleButtonClick = (functionName) => {
 const allDyBtn = ref([])
 async function getAllButton() {
   const obj = {
-    menuCode: 'XT0002SurelyTableDemo',
+    menuCode: 'fileinfoSurelyTableDemo',
     roleids: inputRoleId,
     btnCodes: ['test3', 'test4']
   }

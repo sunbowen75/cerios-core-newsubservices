@@ -56,7 +56,7 @@ export default defineConfig({
       deleteOriginFile: false // 源文件压缩后是否删除(我为了看压缩后的效果，先选择了true)
     }),
     vue(),
-    qiankun(`XT0002-subApp`, {
+    qiankun(`fileinfo-subApp`, {
       useDevMode: true
     }),
     //取消插入vue组件-自动按需导入
@@ -79,9 +79,10 @@ export default defineConfig({
       }
     }
   },
-  base: process.env.NODE_ENV === 'development' ? '/' : '/subApp/XT0002',
-  // base: process.env.NODE_ENV === 'development' ? '/' : '/mnt/data/qiankun/subapp/XT0002',
-  //base: '/subApp/XT0002',
+  // base: process.env.NODE_ENV === 'development' ? '/' : '/subApp/fileinfo',
+  // base: process.env.NODE_ENV === 'development' ? '/' : '/mnt/data/qiankun/subapp/fileinfo',
+  base: process.env.NODE_ENV === 'development' ? '/' : '/mnt/data/qiankun/subapp/fileinfo',
+  //base: '/subApp/fileinfo',
   build: {
     sourcemap: true, // 对于 Vite
     // 指定输出目录

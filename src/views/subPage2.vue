@@ -1,6 +1,7 @@
 <template>
   <div class="SurelyTableDemo">
-    <div style="display: flex; align-items: center; justify-content: space-between; height: 36px; line-height: 36px; margin-top: 17px">
+    <div
+      style="display: flex; align-items: center; justify-content: space-between; height: 36px; line-height: 36px; margin-top: 17px">
       <a-typography-paragraph style="overflow: auto; padding-left: 20px">
         <blockquote style="color: black; border-inline-start: 5px solid rgb(37, 97, 239) !important">
           <span style="font-weight: bold; color: #111111; font-size: 16px">纪检监督台账管理</span>
@@ -9,9 +10,11 @@
       <div style="padding-right: 20px">
         <a-button shape="circle" :type="''" :icon="h(DownloadOutlined)" />
         <a-button style="margin-left: 10px" shape="circle" :type="''" :icon="h(UploadOutlined)" />
-        <a-button style="margin-left: 10px" shape="circle" :icon="h(FilterOutlined)" :type="isExpand ? 'primary' : ''" @click="toggleAccordion" />
+        <a-button style="margin-left: 10px" shape="circle" :icon="h(FilterOutlined)" :type="isExpand ? 'primary' : ''"
+          @click="toggleAccordion" />
         <a-button style="margin-left: 10px" shape="circle" :type="''" :icon="h(RedoOutlined)" />
-        <a-button style="margin-left: 20px" :icon="h(PlusOutlined)" @click="openUserModal()" type="primary">新建</a-button>
+        <a-button style="margin-left: 20px" :icon="h(PlusOutlined)" @click="openUserModal()"
+          type="primary">新建</a-button>
       </div>
     </div>
     <div>
@@ -23,15 +26,12 @@
           姓名：
           <a-input v-model:value="UserNameKey" placeholder="请输入姓名" style="width: 250px" allowClear />
         </span>
-        <CustomButtonList
-          :ParamsRoleId="inputRoleId"
-          :ParamsFunctionName="inputFunctionName"
-          :BtnFunctionNameArray="['test1', 'test2']"
-          @buttonClick="handleButtonClick"
-        ></CustomButtonList>
+        <CustomButtonList :ParamsRoleId="inputRoleId" :ParamsFunctionName="inputFunctionName"
+          :BtnFunctionNameArray="['test1', 'test2']" @buttonClick="handleButtonClick"></CustomButtonList>
 
         <a-button style="margin-left: 20px" :icon="h(SearchOutlined)" @click="getTableData()">查询数据</a-button>
-        <a-button style="margin-left: 20px" :icon="h(PlusOutlined)" @click="openUserModal()" type="primary">添加用户</a-button>
+        <a-button style="margin-left: 20px" :icon="h(PlusOutlined)" @click="openUserModal()"
+          type="primary">添加用户</a-button>
       </div>
     </div>
 
@@ -45,18 +45,12 @@
         </template>
         <template v-if="column.key === 'operation'">
           <a @click="Edit(record)" v-if="allDyBtn.find((item) => item.functionCode === 'test3')">
-            <CustomButtonListTable
-              :ObjItem="allDyBtn.find((item) => item.functionCode === 'test3')"
-              :IsOnlyIcon="true"
-              style="display: inline; margin-right: 10px"
-            ></CustomButtonListTable>
+            <CustomButtonListTable :ObjItem="allDyBtn.find((item) => item.functionCode === 'test3')" :IsOnlyIcon="true"
+              style="display: inline; margin-right: 10px"></CustomButtonListTable>
           </a>
           <a @click="Delete(record.id)" v-if="allDyBtn.find((item) => item.functionCode === 'test4')">
-            <CustomButtonListTable
-              :ObjItem="allDyBtn.find((item) => item.functionCode === 'test4')"
-              :IsOnlyIcon="true"
-              style="display: inline; margin-right: 10px"
-            ></CustomButtonListTable>
+            <CustomButtonListTable :ObjItem="allDyBtn.find((item) => item.functionCode === 'test4')" :IsOnlyIcon="true"
+              style="display: inline; margin-right: 10px"></CustomButtonListTable>
           </a>
 
           <!-- <a @click="Edit(record)" style="margin-right: 10px">编辑</a>
@@ -65,16 +59,9 @@
       </template>
     </s-table>
     <div class="paginationStyle" style="margin-top: 10px">
-      <a-pagination
-        v-model:current="modalCurrentPage"
-        v-model:page-size="modalCurrentPageSize"
-        :total="modalTotalCount"
-        align="right"
-        :pageSizeOptions="['15', '30', '45', '60']"
-        showSizeChanger
-        :show-total="(total) => `共 ${modalTotalCount} 条`"
-        @change="modalPageSizeChange"
-      />
+      <a-pagination v-model:current="modalCurrentPage" v-model:page-size="modalCurrentPageSize" :total="modalTotalCount"
+        align="right" :pageSizeOptions="['15', '30', '45', '60']" showSizeChanger
+        :show-total="(total) => `共 ${modalTotalCount} 条`" @change="modalPageSizeChange" />
     </div>
     <a-modal v-model:open="openModal" :title="ModalTitle" @ok="handleOk" ok-text="确认" cancel-text="取消" centered>
       <a-form :model="formState" :label-col="labelCol" :wrapper-col="wrapperCol">
@@ -117,7 +104,7 @@ if (!qiankunWindow.__POWERED_BY_QIANKUN__) {
     }
   })
 }
-const inputFunctionName = ref('XT0002SurelyTableDemo')
+const inputFunctionName = ref('fileinfoSurelyTableDemo')
 const handleButtonClick = (functionName) => {
   // 在这里处理按钮点击事件
   // 你可以在这里调用相应的方法
@@ -132,7 +119,7 @@ const handleButtonClick = (functionName) => {
 const allDyBtn = ref([])
 async function getAllButton() {
   const obj = {
-    menuCode: 'XT0002SurelyTableDemo',
+    menuCode: 'fileinfoSurelyTableDemo',
     roleids: inputRoleId,
     btnCodes: []
   }

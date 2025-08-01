@@ -6,7 +6,7 @@
       <el-button type="primary" plain @click="OpenDialog">添加用户</el-button>
     </div>
 
-    <el-table ref="tableRef" row-key="date"  :data="tableData" height="calc(100vh - 96px - 35px - 50px - 50px)">
+    <el-table ref="tableRef" row-key="date" :data="tableData" height="calc(100vh - 96px - 35px - 50px - 50px)">
       <el-table-column align="center" prop="name" label="姓名" width="280" />
       <el-table-column align="center" prop="address" label="地址" min-width="200" />
       <el-table-column align="center" prop="createName" label="创建人" min-width="200" />
@@ -35,16 +35,9 @@
       </el-table-column>
     </el-table>
 
-    <el-pagination
-      class="paginationStyle"
-      v-model:current-page="modalCurrentPage"
-      v-model:page-size="modalCurrentPageSize"
-      :page-sizes="[15, 20, 30, 50, 100]"
-      layout="sizes, prev, pager, next"
-      :total="modalTotalCount"
-      @size-change="handleSizeChange"
-      @current-change="handleCurrentChange"
-    />
+    <el-pagination class="paginationStyle" v-model:current-page="modalCurrentPage"
+      v-model:page-size="modalCurrentPageSize" :page-sizes="[15, 20, 30, 50, 100]" layout="sizes, prev, pager, next"
+      :total="modalTotalCount" @size-change="handleSizeChange" @current-change="handleCurrentChange" />
 
     <el-dialog v-model="dialogFormVisible" :title="dialogTitle" width="500">
       <el-form :model="form">
